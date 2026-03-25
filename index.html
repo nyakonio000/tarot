@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>塔羅占卜 · Tarot · タロット</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Noto+Serif+TC:wght@300;400&family=Noto+Serif+JP:wght@300;400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#07102a;--mid:#0e1f4a;
+  --gold:#e8c96e;--golddim:#c9a84c;
+  --rose:#d07090;--white:#f0e6d0;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{
+  background:#07102a!important;background-color:#07102a!important;
+  color:var(--white);
+  font-family:'Cormorant Garamond','Noto Serif TC','Noto Serif JP',serif;
+  min-height:100vh;overflow-x:hidden;
+}
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse at 10% 55%,rgba(14,42,110,.5) 0%,transparent 50%),
+    radial-gradient(ellipse at 90% 15%,rgba(8,30,90,.4)   0%,transparent 45%),
+    radial-gradient(ellipse at 55% 95%,rgba(5,20,70,.45)  0%,transparent 55%);
+}
+.stars{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background-image:
+    radial-gradient(1px 1px at 7% 11%,  rgba(232,201,110,.75) 0%,transparent 100%),
+    radial-gradient(1px 1px at 21% 37%, rgba(255,255,255,.55) 0%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 37% 5%,rgba(232,201,110,.65) 0%,transparent 100%),
+    radial-gradient(1px 1px at 51% 57%, rgba(255,255,255,.45) 0%,transparent 100%),
+    radial-gradient(1px 1px at 66% 21%, rgba(232,201,110,.55) 0%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 82% 71%,rgba(255,255,255,.65) 0%,transparent 100%),
+    radial-gradient(1px 1px at 90% 41%, rgba(232,201,110,.45) 0%,transparent 100%),
+    radial-gradient(1px 1px at 13% 77%, rgba(255,255,255,.55) 0%,transparent 100%),
+    radial-gradient(1px 1px at 57% 87%, rgba(232,201,110,.55) 0%,transparent 100%),
+    radial-gradient(1.5px 1.5px at 75% 3%,rgba(255,255,255,.70) 0%,transparent 100%),
+    radial-gradient(1px 1px at 44% 65%, rgba(255,255,255,.40) 0%,transparent 100%),
+    radial-gradient(1px 1px at 28% 84%, rgba(232,201,110,.40) 0%,transparent 100%);
+}
+.container{position:relative;z-index:1;max-width:960px;margin:0 auto;padding:40px 24px 90px;background:#07102a;min-height:100vh;}
+
+/* ── Lang bar ── */
+.lang-bar{
+  display:flex;align-items:center;justify-content:center;gap:0;
+  margin-bottom:32px;
+  opacity:0;animation:fadeDown .7s ease forwards;
+}
+.lang-btn{
+  background:transparent;border:1px solid rgba(232,201,110,.28);
+  color:rgba(240,230,208,.5);
+  font-family:'Cinzel Decorative',serif;font-size:10px;letter-spacing:.18em;
+  padding:8px 22px;cursor:pointer;transition:all .3s;
+}
+.lang-btn:first-child{border-radius:3px 0 0 3px;border-right:none;}
+.lang-btn:nth-child(2){border-right:none;}
+.lang-btn:last-child{ border-radius:0 3px 3px 0;}
+.lang-btn.active{
+  background:rgba(232,201,110,.13);border-color:var(--gold);color:var(--gold);
+  box-shadow:0 0 14px rgba(232,201,110,.15);
+}
+.lang-btn:not(.active):hover{color:rgba(240,230,208,.8);border-color:rgba(232,201,110,.5);}
+
+/* ── Mode toggle ── */
+.mode-toggle{
+  display:flex;align-items:center;justify-content:center;gap:0;
+  margin-bottom:40px;opacity:0;animation:fadeDown .8s ease forwards .1s;
+}
+.mode-btn{
+  background:transparent;border:1px solid rgba(232,201,110,.35);
+  color:rgba(240,230,208,.6);
+  font-family:'Cinzel Decorative',serif;font-size:11px;letter-spacing:.22em;
+  padding:11px 36px;cursor:pointer;transition:all .3s;
+}
+.mode-btn:first-child{border-radius:3px 0 0 3px;border-right:none;}
+.mode-btn:last-child{ border-radius:0 3px 3px 0;border-left:none;}
+.mode-btn.active{
+  background:rgba(232,201,110,.15);border-color:var(--gold);color:var(--gold);
+  box-shadow:0 0 18px rgba(232,201,110,.18);
+}
+.mode-btn:not(.active):hover{color:rgba(240,230,208,.85);border-color:rgba(232,201,110,.55);}
+
+/* ── Header ── */
+.header{text-align:center;margin-bottom:44px;opacity:0;animation:fadeDown 1s ease forwards .2s;}
+.header-eyebrow{font-family:'Cinzel Decorative',serif;font-size:11px;letter-spacing:.45em;color:var(--gold);margin-bottom:14px;}
+.header h1{font-family:'Cinzel Decorative',serif;font-size:clamp(18px,3.5vw,32px);color:var(--gold);font-weight:400;line-height:1.4;margin-bottom:10px;text-shadow:0 0 50px rgba(232,201,110,.45);}
+.header-date{font-size:15px;color:var(--white);font-style:italic;margin-bottom:6px;}
+.header-sub{font-family:'Cinzel Decorative',serif;font-size:10px;letter-spacing:.3em;color:var(--gold);margin-bottom:20px;}
+.divider{display:flex;align-items:center;gap:14px;max-width:280px;margin:0 auto 20px;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);}
+.divider span{color:var(--gold);font-size:13px;}
+.header-hint{font-size:15px;color:var(--white);font-style:italic;line-height:2;}
+
+/* ── Name section ── */
+.name-section{text-align:center;margin-bottom:56px;opacity:0;animation:fadeUp 1s ease forwards .6s;}
+.name-label{font-family:'Cinzel Decorative',serif;font-size:10px;letter-spacing:.3em;color:var(--golddim);margin-bottom:18px;}
+.name-input-wrap{display:flex;flex-direction:column;align-items:center;gap:16px;}
+.name-input{
+  background:rgba(14,31,74,.5);border:1px solid rgba(232,201,110,.45);border-radius:3px;
+  color:var(--white);font-family:'Cormorant Garamond','Noto Serif TC',serif;
+  font-size:18px;letter-spacing:.1em;text-align:center;
+  padding:14px 28px;width:280px;outline:none;transition:border-color .3s,box-shadow .3s;
+}
+.name-input::placeholder{color:rgba(240,230,208,.3);}
+.name-input:focus{border-color:var(--gold);box-shadow:0 0 20px rgba(232,201,110,.15);}
+
+/* ── Buttons ── */
+.btn-draw{
+  background:rgba(232,201,110,.12);border:1.5px solid var(--gold);color:var(--gold);
+  font-family:'Cinzel Decorative',serif;font-size:13px;letter-spacing:.25em;
+  padding:16px 52px;cursor:pointer;transition:all .35s;position:relative;overflow:hidden;
+}
+.btn-draw:hover{background:rgba(232,201,110,.22);box-shadow:0 0 32px rgba(232,201,110,.35);color:#fff;}
+.shuffle-hint{margin-top:14px;font-size:14px;color:var(--white);font-style:italic;}
+
+/* ── Draw section ── */
+.draw-section{text-align:center;margin-bottom:56px;}
+.name-greeting{
+  font-family:'Cinzel Decorative',serif;font-size:12px;letter-spacing:.2em;
+  color:var(--gold);margin-bottom:22px;text-shadow:0 0 24px rgba(232,201,110,.3);
+}
+
+/* ── Deck ── */
+.deck-area{display:none;justify-content:center;gap:24px;flex-wrap:wrap;margin-bottom:52px;}
+.card-slot{display:flex;flex-direction:column;align-items:center;gap:10px;opacity:0;}
+.card-label-icon{font-size:18px;line-height:1;}
+.card-label{font-family:'Cinzel Decorative',serif;font-size:9px;letter-spacing:.22em;color:var(--white);text-align:center;}
+
+/* ── Card ── */
+.tarot-card{width:128px;height:208px;border-radius:10px;position:relative;cursor:pointer;transition:transform .3s,box-shadow .3s;border:1px solid rgba(232,201,110,.28);overflow:hidden;}
+.tarot-card:not(.revealed):hover{transform:translateY(-10px);box-shadow:0 16px 36px rgba(0,0,0,.6),0 0 18px rgba(232,201,110,.14);}
+.tarot-card.revealed{cursor:default;}
+.card-back{
+  position:absolute;inset:0;border-radius:10px;
+  background:
+    repeating-linear-gradient(45deg, rgba(232,201,110,.05) 0px,rgba(232,201,110,.05) 1px,transparent 1px,transparent 9px),
+    repeating-linear-gradient(-45deg,rgba(232,201,110,.05) 0px,rgba(232,201,110,.05) 1px,transparent 1px,transparent 9px),
+    linear-gradient(160deg,#0e1f4a,#07102a);
+  display:flex;align-items:center;justify-content:center;font-size:30px;color:rgba(232,201,110,.55);
+}
+.card-face{position:absolute;inset:0;border-radius:10px;display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px 10px;text-align:center;}
+.card-face.upright{background:linear-gradient(160deg,#0e1f4a,#07102a);border:1px solid rgba(232,201,110,.55);}
+.card-face.reversed{background:linear-gradient(160deg,#0e1f4a,#07102a);border:1px solid rgba(208,112,144,.6);}
+.card-face.show{display:flex;}
+.card-inner{display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;}
+.card-face.reversed .card-inner{transform:rotate(180deg);}
+.card-number{font-family:'Cinzel Decorative',serif;font-size:8.5px;letter-spacing:.18em;color:var(--gold);opacity:.9;}
+.card-symbol{font-size:36px;line-height:1;filter:drop-shadow(0 0 10px rgba(232,201,110,.4));}
+.card-face.reversed .card-symbol{filter:drop-shadow(0 0 10px rgba(208,112,144,.45));}
+.card-name{font-family:'Cinzel Decorative',serif;font-size:8.5px;letter-spacing:.05em;line-height:1.5;color:var(--white);}
+.card-direction{font-size:9.5px;font-style:italic;letter-spacing:.1em;margin-top:2px;}
+.card-face.upright .card-direction{color:var(--golddim);}
+.card-face.reversed .card-direction{color:var(--rose);}
+
+/* ── Result ── */
+.reading-result{display:none;}
+.reading-result.show{display:block;animation:fadeUp .8s ease forwards;}
+.reading-title{text-align:center;font-family:'Cinzel Decorative',serif;font-size:9.5px;letter-spacing:.4em;color:var(--golddim);text-transform:uppercase;margin-bottom:32px;}
+.card-readings{display:grid;gap:24px;}
+.card-reading{border:1px solid rgba(232,201,110,.18);border-left:3px solid var(--golddim);padding:26px 28px;background:rgba(14,31,74,.4);opacity:0;}
+.card-reading:nth-child(1){animation:slideIn .7s ease forwards .1s;}
+.card-reading:nth-child(2){animation:slideIn .7s ease forwards .35s;}
+.card-reading:nth-child(3){animation:slideIn .7s ease forwards .6s;}
+.card-reading:nth-child(4){animation:slideIn .7s ease forwards .85s;}
+.card-reading-header{display:flex;align-items:baseline;gap:12px;margin-bottom:14px;flex-wrap:wrap;}
+.reading-position{font-family:'Cinzel Decorative',serif;font-size:8.5px;letter-spacing:.28em;color:var(--golddim);text-transform:uppercase;}
+.reading-card-name{font-family:'Cinzel Decorative',serif;font-size:14px;color:var(--gold);}
+.reading-card-dir{font-size:12px;font-style:italic;color:var(--white);}
+.reading-text{font-size:15.5px;line-height:2.05;color:var(--white);font-weight:300;}
+.reading-text em{color:var(--gold);font-style:normal;font-weight:400;}
+.overall-summary{margin-top:40px;padding:30px;border:1px solid rgba(232,201,110,.2);background:radial-gradient(ellipse at center,rgba(14,31,74,.5) 0%,transparent 75%);text-align:center;opacity:0;animation:fadeUp .8s ease forwards 1.2s;}
+.summary-eyebrow{font-family:'Cinzel Decorative',serif;font-size:9px;letter-spacing:.4em;color:var(--golddim);margin-bottom:16px;text-transform:uppercase;}
+.summary-text{font-size:15.5px;line-height:2.1;font-style:italic;color:var(--white);max-width:700px;margin:0 auto;}
+.summary-text em{color:var(--gold);font-style:normal;}
+.reset-wrap{text-align:center;margin-top:40px;opacity:0;animation:fadeUp .6s ease forwards 1.5s;}
+.btn-reset{background:transparent;border:1px solid rgba(232,201,110,.5);color:var(--white);font-family:'Cinzel Decorative',serif;font-size:9.5px;letter-spacing:.22em;padding:11px 30px;cursor:pointer;transition:all .3s;}
+.btn-reset:hover{border-color:var(--gold);color:var(--gold);}
+
+@keyframes fadeDown{from{opacity:0;transform:translateY(-16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeUp{  from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)}}
+@keyframes slideIn{ from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:translateX(0)}}
+
+@media(max-width:580px){
+  .deck-area{gap:12px;}
+  .tarot-card{width:96px;height:158px;}
+  .card-symbol{font-size:26px!important;}
+  .card-name{font-size:7.5px!important;}
+  .card-reading{padding:16px;}
+  .reading-text{font-size:14.5px;}
+  .mode-btn{padding:10px 22px;}
+}
+</style>
+</head>
+<body>
+<div class="stars"></div>
+<div class="container">
+
+  <!-- Lang bar -->
+  <div class="lang-bar">
+    <button class="lang-btn active" id="lZH" onclick="setLang('zh')">繁中</button>
+    <button class="lang-btn"        id="lEN" onclick="setLang('en')">EN</button>
+    <button class="lang-btn"        id="lJA" onclick="setLang('ja')">日本語</button>
+  </div>
+
+  <!-- Mode toggle -->
+  <div class="mode-toggle">
+    <button class="mode-btn active" id="btnDaily"  onclick="setMode('daily')"></button>
+    <button class="mode-btn"        id="btnWeekly" onclick="setMode('weekly')"></button>
+  </div>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-eyebrow" id="headerEyebrow"></div>
+    <h1 id="headerTitle">塔羅占卜 · Tarot · タロット</h1>
+    <div class="header-date" id="headerDate"></div>
+    <div class="header-sub"  id="headerSub"></div>
+    <div class="divider"><span>◆</span></div>
+    <div class="header-hint" id="headerHint"></div>
+  </div>
+
+  <!-- Name section -->
+  <div class="name-section" id="nameSection">
+    <div class="name-label" id="nameLabel"></div>
+    <div class="name-input-wrap">
+      <input type="text" id="nameInput" class="name-input" maxlength="16" />
+      <button class="btn-draw" id="btnStart" onclick="startWithName()"></button>
+    </div>
+  </div>
+
+  <!-- Draw section -->
+  <div class="draw-section" id="drawSection" style="display:none">
+    <div class="name-greeting" id="nameGreeting"></div>
+    <button class="btn-draw" id="btnDraw" onclick="drawCards()"></button>
+    <div class="shuffle-hint" id="shuffleHint"></div>
+  </div>
+
+  <!-- Cards -->
+  <div class="deck-area" id="deckArea"></div>
+
+  <!-- Result -->
+  <div class="reading-result" id="readingResult">
+    <div class="reading-title" id="readingTitle"></div>
+    <div class="card-readings" id="cardReadings"></div>
+    <div class="overall-summary" id="overallSummary"></div>
+    <div class="reset-wrap">
+      <button class="btn-reset" id="btnReset" onclick="resetReading()"></button>
+    </div>
+  </div>
+
+</div>
+<script>
+/* ═══════════════════════════════
+   STATE
+   ═══════════════════════════════ */
+let lang = 'zh';   // 'zh'|'en'|'ja'
+let mode = 'daily'; // 'daily'|'weekly'
+let userName = '';
+let drawnCards = [], flippedCount = 0;
+
+/* ═══════════════════════════════
+   STRING TABLES
+   ═══════════════════════════════ */
+const STRINGS = {
+  zh: {
+    modeDaily:  '日　運', modeWeekly: '週　運',
+    eyebrowDaily:  '✦ Daily Oracle ✦', eyebrowWeekly: '✦ Weekly Oracle ✦',
+    titleDaily:    '今日塔羅占卜',      titleWeekly:   '本週塔羅占卜',
+    hintName: '深吸一口氣，讓心靜下來<br>輸入你的名字，開始占卜',
+    nameLabel: '✦ 你的名字 ✦',
+    namePlaceholder: '請輸入名字',
+    btnStart: '開始占卜',
+    greeting: (n) => `✦ ${n}，牌已為你準備好了 ✦`,
+    btnDraw: '洗牌・抽牌',
+    shuffleDaily:  '閉上眼睛，想著今天你最想知道的事',
+    shuffleWeekly: '閉上眼睛，想著這週你最想知道的事',
+    readingTitleD: '✦ 今日四牌陣解讀 ✦',
+    readingTitleW: '✦ 本週四牌陣解讀 ✦',
+    summaryEyebrowD: '✦ 今日總覽 ✦', summaryEyebrowW: '✦ 本週總覽 ✦',
+    btnReset: '重新占卜',
+    up: '正位', rev: '逆位',
+    weekdays: ['日','一','二','三','四','五','六'],
+    dateD: (y,m,d,w) => `${y}年${m}月${d}日　星期${w}`,
+    dateW: (range,wn) => `${range}　第${wn}週`,
+    weekRange: (m1,d1,m2,d2,y) => `${y}年${m1}月${d1}日 — ${m2}月${d2}日`,
+    posD: [
+      {label:'今日主題', icon:'🌅', adv:{up:['這張牌定義了你今天的主旋律，留意生活中哪裡最能感受到這股能量。','今天的整體基調已由這張牌揭示，所有的遭遇都在和它的能量對話。'],rev:['逆位的主題牌暗示今天的核心能量需要更細緻的內省才能釋放。','今天這股能量處於內化狀態——有些事需要先在心裡處理，才能向外展現。']}},
+      {label:'上午・工作',icon:'☀️',adv:{up:['今天上午這股能量帶來的是推進力，適合主動出擊。','在今天的工作或事務上，這張牌的能量將成為你的助力。'],rev:['今天上午某件事的推進方式需要調整，硬推可能適得其反。','工作面向出現了逆位能量，今天上午先觀察多於行動。']}},
+      {label:'下午・情緒',icon:'🌤️',adv:{up:['你的內在今天下午正在傳遞這個訊號，值得被認真聆聽。','今天下午讓自己去感受這張牌指向的情緒狀態，不要壓下去。'],rev:['今天下午有某些感受一直未被好好面對，這張逆位牌是它的聲音。','潛意識裡某個被壓抑的情緒今天下午可能會以意想不到的方式浮現。']}},
+      {label:'今日建議', icon:'🌙',adv:{up:['今天最值得採取的行動方向已經指出——順著這股能量走。','這張牌給出的是清晰的今日行動訊號，信任它。'],rev:['逆位的建議牌提醒你：今天可能需要放慢、向內，而不是向外推進。','今天建議暫緩某個衝動，或者以不同尋常的方式去行動。']}},
+    ],
+    posW: [
+      {label:'本週主題', icon:'🌌',adv:{up:['這張牌定義了你這週的主旋律，留意生活中哪裡最能感受到這股能量的存在。','這是整週的基調牌，所有遭遇都在和它的能量對話。'],rev:['逆位的主題牌暗示這週的核心能量受到阻礙，需要更細緻的內省才能釋放。','逆位的週運主題牌往往意味著週期的內化期——有些事需要先在內部處理才能向外展現。']}},
+      {label:'工作・事業',icon:'⚡',adv:{up:['在工作的面向上，這張牌的能量帶來的是推進力。','這週在職場或創作上，這股能量將成為你的助力。'],rev:['在工作面向，這張牌的逆位能量提醒你需要重新審視某個方向或方法。','職場上某件事的推進方式需要調整，這週硬推可能適得其反。']}},
+      {label:'內心世界', icon:'🌊',adv:{up:['在情感與內在的層面，這張牌揭示了你真正的底層狀態。','你的潛意識正在傳遞這個訊號——它這週值得被認真聆聽。'],rev:['你的內在有某些感受一直未被好好面對，這張逆位牌是它的聲音。','潛意識裡某個被壓抑的情緒這週可能會以意想不到的方式浮現。']}},
+      {label:'建議行動', icon:'🔮',adv:{up:['這週最值得採取的行動方向已指出——順著這股能量走。','這張牌給出的是清晰的週運行動訊號，信任它。'],rev:['逆位的行動牌提醒你：這週可能需要放慢、向內，而不是向外推進。','建議行動是逆位，意味著暫緩某個衝動，或者以不同尋常的方式去行動。']}},
+    ],
+    elemInteract: {
+      '火火':'兩者共享相同的火元素能量，彼此強化，形成強烈的推進動能——但也需要注意能量過於燃烈、缺乏接地的問題。',
+      '水水':'兩張水元素牌相遇，情感與直覺的深度加倍放大，內心世界的訊號此刻特別值得重視。',
+      '風風':'雙重風元素帶來高度清晰的思維能量，但也可能讓人陷入過度思考或溝通上的複雜化。',
+      '土土':'兩股土元素能量交疊，實際、穩健、現實面的考量尤為重要，踏實比衝勁更有力。',
+      '火水':'火與水形成張力——行動衝動和情感需求之間可能出現拉扯，需要找到兩者的調和點。',
+      '水火':'水元素的牌在呼應火元素主題時，帶來一種「感受驅動行動」的能量，讓直覺成為你的行動羅盤。',
+      '火風':'火元素的熱情與風元素的思維相遇，這是想法快速具現化的能量組合，但也要注意計畫的深度。',
+      '風火':'思維與行動高度對齊，決定和推進特別需要清晰的邏輯作支撐。',
+      '火土':'火元素的野心需要土元素的結構才能落地，這張牌在提醒你：想法再好，還是需要具體的計畫和執行。',
+      '土火':'土元素的穩定在回應火元素的主題，代表推進需要以紮實的基礎為前提，而非純粹靠衝勁。',
+      '水土':'水元素的情感需要土元素的容器才能承載，這張牌提示你需要為自己的感受建立一個更實際的出口。',
+      '土水':'在土元素主題下，水元素牌帶來一種直覺對實際決策的滋潤——別只看數字，也要聽感覺。',
+      '水風':'感受與思維相互滲透——某個情感議題可能以一種出乎意料的清晰方式被梳理出來。',
+      '風水':'風元素的清明在回應水元素主題，提示可以用客觀的角度來觀察自己的情感模式。',
+      '風土':'思維與現實之間需要一座橋——那個想法如何落地成具體的行動和成果？',
+      '土風':'土元素的穩定在呼應風元素的議題，代表要為某個思維或溝通的課題找到踏實的解決方法。',
+    },
+    summary: (cards, mode, name) => {
+      const t=cards[0],w=cards[1],i=cards[2],a=cards[3];
+      const aDir=a.reversed?'逆位':'正位';
+      const tw=mode==='daily'?'今天':'這週';
+      const nr=name&&name!=='你'?`${name}，`:'';
+      return [
+        `${nr}這次牌陣以<em>${t.reversed?'逆位的':''}${t.nameCH}</em>為核心，${w.nameCH}指出了行動的方向，${i.nameCH}揭示了你真正的內在狀態，而${a.nameCH}（${aDir}）為${tw}畫下了最值得採取的方式。整體而言，${tw}是一個需要<em>誠實地對待自己的能量邊界</em>的時期——在推進之前，先問問自己現在的狀態是否真的準備好了。`,
+        `四張牌共同傳遞的訊息是：<em>${t.nameCH}</em>為${tw}定下了基調，${w.nameCH}與${i.nameCH}之間的對話揭示了外在與內在可能存在的落差。${tw}的關鍵問題是：你在外部推進的事，和你內心真正的狀態，是否真的一致？${a.nameCH}（${aDir}）給出的正是那個整合的方向。`,
+        `這個牌陣說的是同一件事的不同面向：從<em>${t.nameCH}</em>的整體能量出發，到${w.nameCH}在行動上的具體呈現，再到${i.nameCH}揭示的底層狀態，最終${a.nameCH}作為建議——四張牌的核心問題不是「要不要做」，而是「<em>以什麼樣的狀態去做</em>」。`,
+      ];
+    },
+  },
+
+  en: {
+    modeDaily:  'Daily', modeWeekly: 'Weekly',
+    eyebrowDaily:  '✦ Daily Oracle ✦', eyebrowWeekly: '✦ Weekly Oracle ✦',
+    titleDaily:    'Daily Tarot Reading', titleWeekly: 'Weekly Tarot Reading',
+    hintName: 'Take a deep breath and clear your mind<br>Enter your name to begin your reading',
+    nameLabel: '✦ Your Name ✦',
+    namePlaceholder: 'Enter your name',
+    btnStart: 'Begin Reading',
+    greeting: (n) => `✦ ${n}, the cards are ready for you ✦`,
+    btnDraw: 'Shuffle & Draw',
+    shuffleDaily:  'Close your eyes and hold your question for today',
+    shuffleWeekly: 'Close your eyes and hold your intention for this week',
+    readingTitleD: '✦ Your Daily Four-Card Reading ✦',
+    readingTitleW: '✦ Your Weekly Four-Card Reading ✦',
+    summaryEyebrowD: '✦ Daily Overview ✦', summaryEyebrowW: '✦ Weekly Overview ✦',
+    btnReset: 'New Reading',
+    up: 'Upright', rev: 'Reversed',
+    weekdays: ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],
+    dateD: (y,m,d,w) => `${w}, ${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][m-1]} ${d}, ${y}`,
+    dateW: (range,wn) => `${range}  ·  Week ${wn}`,
+    weekRange: (m1,d1,m2,d2,y) => {
+      const mn=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      return `${mn[m1-1]} ${d1} — ${mn[m2-1]} ${d2}, ${y}`;
+    },
+    posD: [
+      {label:"Today's Theme",  icon:'🌅',adv:{up:["This card defines today's keynote — notice where you feel this energy most alive.",'The overall tone of today has been revealed; every encounter is in dialogue with it.'],rev:["The reversed theme card suggests today's core energy needs deeper reflection to unlock.",'This energy is turned inward today — some things need inner processing before they can emerge.']}},
+      {label:'Morning · Work', icon:'☀️',adv:{up:['This morning brings forward momentum — a good time to take initiative.','In your work and tasks today, this card\'s energy is your ally.'],rev:['The way something is being pushed forward this morning needs adjustment — force may backfire.','A reversed energy appears in the work position; this morning, observe more than act.']}},
+      {label:'Afternoon · Inner',icon:'🌤️',adv:{up:['Your inner world is sending this signal this afternoon — it deserves to be heard.','This afternoon, allow yourself to feel what this card points to. Don\'t push it down.'],rev:['Some feelings this afternoon have yet to be properly faced; this reversed card is their voice.','A suppressed emotion may surface this afternoon in an unexpected way.']}},
+      {label:"Today's Guidance",icon:'🌙',adv:{up:['The most worthwhile direction for action today has been pointed out — follow this energy.','This card gives a clear signal for today. Trust it.'],rev:["The reversed advice card reminds you: today may call for slowing down and turning inward.",'Consider pausing an impulse today, or acting in an unconventional way.']}},
+    ],
+    posW: [
+      {label:"Week's Theme",   icon:'🌌',adv:{up:["This card defines your week's keynote — notice where you feel this energy.",'This is the anchoring card for the whole week; all encounters are in dialogue with it.'],rev:["The reversed theme card suggests this week's core energy is blocked, requiring deeper reflection.",'A reversed weekly theme often signals an internalization phase — things need inner processing first.']}},
+      {label:'Work · Career',  icon:'⚡',adv:{up:['In the work dimension, this card brings forward momentum.','This week in your career or creative work, this energy is your ally.'],rev:['In the work dimension, this reversed energy asks you to reexamine a direction or approach.','Something in your work needs a new strategy; pushing harder this week may create more resistance.']}},
+      {label:'Inner World',    icon:'🌊',adv:{up:['In the emotional and inner dimension, this card reveals your true underlying state.','Your subconscious is sending this signal — it deserves to be heard this week.'],rev:['Some feelings have yet to be properly faced; this reversed card is their voice.','A suppressed emotion may surface in unexpected ways this week.']}},
+      {label:'Guidance',       icon:'🔮',adv:{up:['The most worthwhile direction for action this week has been indicated — follow this energy.','This card gives a clear weekly action signal. Trust it.'],rev:['The reversed action card reminds you: this week may call for slowing and turning inward.','Consider pausing an impulse, or acting in an unconventional way this week.']}},
+    ],
+    elemInteract: {
+      '火火':'Both cards share Fire energy — they amplify each other, creating strong forward momentum, but watch for burnout or lack of groundedness.',
+      '水水':'Two Water cards meet — emotional depth and intuition are doubly amplified. Inner signals deserve extra attention now.',
+      '風風':'Double Air energy brings high mental clarity, but may risk overthinking or overcomplicating communication.',
+      '土土':'Two Earth energies overlap — practical, grounded considerations are paramount. Steadiness outpaces impulse.',
+      '火水':'Fire and Water create tension — the pull between action and emotional need may surface. Finding balance is key.',
+      '水火':'The Water card in dialogue with the Fire theme brings a "feeling-driven action" energy — let intuition guide your moves.',
+      '火風':'Fire passion meets Air thought — ideas can manifest quickly in this combination, though depth of planning matters.',
+      '風火':'Mind and action are highly aligned — decisions and momentum need clear logic as their foundation.',
+      '火土':'Fire ambition needs Earth structure to land — no matter how good the idea, concrete planning and execution are essential.',
+      '土火':'Earth stability responds to the Fire theme — progress needs a solid foundation, not just drive.',
+      '水土':'Water emotion needs an Earth container — this card suggests you need a more practical outlet for your feelings.',
+      '土水':'Under an Earth theme, the Water card brings intuition into practical decision-making — don\'t only look at numbers; feel into it.',
+      '水風':'Feeling and thinking interpenetrate — an emotional matter may be clarified with unexpected clarity.',
+      '風水':'Air clarity responds to the Water theme — an objective perspective can illuminate your emotional patterns.',
+      '風土':'A bridge is needed between thought and reality — how does that idea become concrete action and results?',
+      '土風':'Earth stability responds to the Air theme — find grounded solutions for mental or communication challenges.',
+    },
+    summary: (cards, mode, name) => {
+      const t=cards[0],w=cards[1],i=cards[2],a=cards[3];
+      const aDir=a.reversed?'reversed':'upright';
+      const tw=mode==='daily'?'today':'this week';
+      const nr=name&&name!=='you'?`${name}, `:'';
+      return [
+        `${nr}this reading centers on <em>${t.reversed?'the reversed ':''}${t.nameEN}</em>. ${w.nameEN} points to the direction of action, ${i.nameEN} reveals your true inner state, and ${a.nameEN} (${aDir}) draws the map for ${tw}. The overall message asks you to be <em>honest about your energy boundaries</em> — before moving forward, ask yourself if you are truly ready.`,
+        `The four cards carry a single message: <em>${t.nameEN}</em> sets ${tw}'s tone, while the dialogue between ${w.nameEN} and ${i.nameEN} reveals a possible gap between outer momentum and inner truth. The core question for ${tw}: does what you are pursuing externally truly align with your inner state? ${a.nameEN} (${aDir}) points toward that integration.`,
+        `This spread speaks to different facets of the same thing: from the overall energy of <em>${t.nameEN}</em>, to the concrete expression of ${w.nameEN} in the action dimension, to the underlying state revealed by ${i.nameEN}, and finally ${a.nameEN} as guidance — the core question is not "whether to act," but "<em>with what quality of presence to act</em>."`,
+      ];
+    },
+  },
+
+  ja: {
+    modeDaily:  '日　運', modeWeekly: '週　運',
+    eyebrowDaily:  '✦ Daily Oracle ✦', eyebrowWeekly: '✦ Weekly Oracle ✦',
+    titleDaily:    '今日のタロット占い', titleWeekly: '今週のタロット占い',
+    hintName: '深呼吸して、心を落ち着かせてください<br>お名前を入力して占いを始めましょう',
+    nameLabel: '✦ お名前 ✦',
+    namePlaceholder: 'お名前を入力',
+    btnStart: '占いを始める',
+    greeting: (n) => `✦ ${n}さん、カードが準備できました ✦`,
+    btnDraw: 'シャッフル・ドロー',
+    shuffleDaily:  '目を閉じて、今日一番知りたいことを心に思い浮かべて',
+    shuffleWeekly: '目を閉じて、今週について感じたいことを心に思い浮かべて',
+    readingTitleD: '✦ 今日の四枚リーディング ✦',
+    readingTitleW: '✦ 今週の四枚リーディング ✦',
+    summaryEyebrowD: '✦ 今日のまとめ ✦', summaryEyebrowW: '✦ 今週のまとめ ✦',
+    btnReset: 'もう一度占う',
+    up: '正位置', rev: '逆位置',
+    weekdays: ['日','月','火','水','木','金','土'],
+    dateD: (y,m,d,w) => `${y}年${m}月${d}日（${w}曜日）`,
+    dateW: (range,wn) => `${range}　第${wn}週`,
+    weekRange: (m1,d1,m2,d2,y) => `${y}年${m1}月${d1}日 — ${m2}月${d2}日`,
+    posD: [
+      {label:'今日のテーマ', icon:'🌅',adv:{up:['このカードが今日の基調を定めています。この энергーをどこで感じるか注意してみて。','今日の全体的なトーンはこのカードに示されています。すべての出来事はこのエネルギーと対話しています。'],rev:['逆位のテーマカードは、今日の核心エネルギーがより深い内省によって解放される必要があることを示唆します。','今日このエネルギーは内側を向いています。外に出す前に、心の中で処理が必要なことがあります。']}},
+      {label:'午前・仕事',   icon:'☀️',adv:{up:['今日の午前中はこのエネルギーが推進力をもたらします。積極的に行動するのに適した時です。','今日の仕事や事務において、このカードのエネルギーがあなたの力になります。'],rev:['今日の午前中に何かを推し進める方法を調整する必要があるかもしれません。無理押しは逆効果になりえます。','仕事の方向に逆位エネルギーが現れています。今日の午前は行動より観察を優先して。']}},
+      {label:'午後・感情',   icon:'🌤️',adv:{up:['あなたの内面は今日の午後にこのシグナルを送っています。真剣に耳を傾ける価値があります。','今日の午後は、このカードが指す感情の状態を感じることを自分に許してください。抑え込まないで。'],rev:['今日の午後、ちゃんと向き合えていない感情があります。この逆位カードはその声です。','抑圧された感情が今日の午後、思いがけない形で浮かび上がるかもしれません。']}},
+      {label:'今日のアドバイス',icon:'🌙',adv:{up:['今日取るべき最も価値ある行動の方向が示されました。このエネルギーに従って進みましょう。','このカードは明確な今日の行動シグナルを与えています。信頼して。'],rev:['逆位のアドバイスカードは思い出させます：今日はスローダウンして、内側に向かう必要があるかもしれません。','今日は衝動を一時停止するか、普通とは違う方法で行動することをお勧めします。']}},
+    ],
+    posW: [
+      {label:'今週のテーマ', icon:'🌌',adv:{up:['このカードが今週の基調を定めています。どこでこのエネルギーを感じるか注意してみて。','これは今週全体の基調カードです。すべての出会いはこのエネルギーと対話しています。'],rev:['逆位のテーマカードは今週の核心エネルギーが阻まれていることを示し、より深い内省が必要です。','週運の逆位テーマカードは多くの場合、内向き期を意味します。外に出す前に内側で処理が必要なことがあります。']}},
+      {label:'仕事・キャリア',icon:'⚡',adv:{up:['仕事の側面では、このカードのエネルギーが推進力をもたらします。','今週の職場や創造的な仕事において、このエネルギーがあなたの力になります。'],rev:['仕事の側面では、この逆位エネルギーは方向性やアプローチを再検討する必要があることを示します。','職場での何かは戦略の調整が必要です。今週の力技は更なる抵抗を生むかもしれません。']}},
+      {label:'内なる世界',   icon:'🌊',adv:{up:['感情と内面の層では、このカードがあなたの真の底辺の状態を明らかにします。','あなたの潜在意識がこのシグナルを送っています。今週、それを真剣に聞く価値があります。'],rev:['ちゃんと向き合えていない感情があります。この逆位カードはその声です。','抑圧された感情が今週、思いがけない形で浮かび上がるかもしれません。']}},
+      {label:'アドバイス',   icon:'🔮',adv:{up:['今週取るべき最も価値ある行動の方向が示されました。このエネルギーに従って進みましょう。','このカードは明確な週運の行動シグナルを与えています。信頼して。'],rev:['逆位の行動カードは思い出させます：今週はスローダウンして内側に向かう必要があるかもしれません。','衝動を一時停止するか、今週は普通とは違う方法で行動することを検討して。']}},
+    ],
+    elemInteract: {
+      '火火':'両カードが同じ火のエネルギーを共有しており、互いに強め合い、強力な推進力を生み出しています。ただし燃え過ぎや接地不足に注意。',
+      '水水':'2枚の水エレメントカードが出会い、感情と直感の深さが倍増します。今、内なる世界のシグナルに特に注目する価値があります。',
+      '風風':'ダブルの風エレメントは高い精神的明晰さをもたらしますが、過度な思考や複雑なコミュニケーションのリスクも。',
+      '土土':'2つの土のエネルギーが重なり、実践的・安定的・現実的な考慮が最重要です。着実さが勢いを上回ります。',
+      '火水':'火と水が緊張感を生み出します。行動への衝動と感情的なニーズの間に引っ張り合いが生じるかもしれません。バランスを見つけることが鍵。',
+      '水火':'水エレメントのカードが火エレメントのテーマに呼応し、「感じることが行動を導く」エネルギーをもたらします。直感を羅針盤に。',
+      '火風':'火の情熱と風の思考が出会い、アイデアが素早く具現化するエネルギーの組み合わせ。ただし計画の深さも大切に。',
+      '風火':'思考と行動が高度に一致しています。決断と推進には明確な論理が土台として必要です。',
+      '火土':'火の野望が地に着くには土の構造が必要です。どんなに良いアイデアでも、具体的な計画と実行が欠かせません。',
+      '土火':'土の安定が火のテーマに応えており、前進には純粋な勢いだけでなく、確固たる基盤が前提として必要です。',
+      '水土':'水の感情には土の器が必要です。このカードはあなたの感情に対してより実践的な出口を作る必要があることを示唆します。',
+      '土水':'土のテーマのもと、水エレメントのカードは実際の意思決定に直感を潤いとして加えます。数字だけでなく、感じることも大切に。',
+      '水風':'感じることと考えることが相互に浸透しています。感情的な問題が予想外の明晰さで整理されるかもしれません。',
+      '風水':'風の明晰さが水のテーマに応えており、客観的な視点で自分の感情パターンを観察できることを示唆します。',
+      '風土':'思考と現実の間に橋が必要です。そのアイデアはどのように具体的な行動と成果に落とし込まれますか？',
+      '土風':'土の安定が風のテーマに応えており、思考やコミュニケーションの課題に対して地に足のついた解決策を見つけることを表します。',
+    },
+    summary: (cards, mode, name) => {
+      const t=cards[0],w=cards[1],i=cards[2],a=cards[3];
+      const aDir=a.reversed?'逆位置':'正位置';
+      const tw=mode==='daily'?'今日':'今週';
+      const nr=name&&name!=='あなた'?`${name}さんへ、`:'';
+      return [
+        `${nr}このリーディングは<em>${t.reversed?'逆位の':''}${t.nameJA}</em>を核心に、${w.nameJA}が行動の方向を、${i.nameJA}があなたの真の内なる状態を示し、${a.nameJA}（${aDir}）が${tw}最も取るべき在り方を描いています。全体として${tw}は<em>自分のエネルギーの境界に正直になる</em>時期です。前に進む前に、本当に準備ができているか自分に問いかけて。`,
+        `4枚のカードが一つのメッセージを伝えています：<em>${t.nameJA}</em>が${tw}の基調を定め、${w.nameJA}と${i.nameJA}の対話は外側の勢いと内なる真実の間に隔たりがある可能性を示します。${tw}の核心的な問いは：外部で推進していることは、あなたの内なる状態と本当に一致していますか？${a.nameJA}（${aDir}）がその統合の方向を指しています。`,
+        `このスプレッドは同じことの異なる側面を語っています：<em>${t.nameJA}</em>の全体的なエネルギーから始まり、${w.nameJA}の行動面での具体的な表現へ、${i.nameJA}が明らかにする底辺の状態へ、そして最終的に${a.nameJA}がアドバイスとして——4枚の核心的な問いは「するかどうか」ではなく、「<em>どのような在り方でするか</em>」です。`,
+      ];
+    },
+  },
+};
+
+/* ═══════════════════════════════
+   CARD DATABASE — 78 cards
+   All readings are in zh; en/ja card names used for display + summary
+   ═══════════════════════════════ */
+const CARDS = [
+  // Major Arcana
+  {id:'fool',     nameCH:'愚者',    nameEN:'The Fool',      nameJA:'愚者',      sym:'🌟',num:'0',   elem:'風',
+   zh:{up:'純粹的出發能量正在降臨。愚者手持白玫瑰，站在懸崖邊卻毫無懼色——這不是無知，而是一種信任宇宙的勇氣。有某件事正在呼喚你邁出第一步，儘管前方未知，但這份輕盈本身就是力量。',rev:'你可能對某個行動過於猶豫，或者魯莽出發後才發現準備不足。逆位愚者提醒你：在衝動與退縮之間，需要找到那個剛好的節奏——既不讓恐懼把你釘在原地，也不讓衝動讓你忽略必要的準備。'},
+   en:{up:'Pure beginning energy descends. The Fool holds a white rose at the cliff\'s edge, fearless — not from ignorance but from trust in the universe. Something is calling you to take a first step. The lightness itself is the power.',rev:'You may be hesitating too much over an action, or rushing forward unprepared. The reversed Fool asks you to find the rhythm between impulse and retreat — letting neither fear pin you down nor impulse cause you to skip necessary preparation.'},
+   ja:{up:'純粋な出発のエネルギーが降り注いでいます。愚者は白いバラを持ち崖の縁に立ちながら怖がらない——無知からではなく宇宙への信頼から。何かが最初の一歩を踏み出すよう呼びかけています。この軽やかさ自体が力です。',rev:'何かの行動に躊躇しすぎているか、準備不足のまま突進している可能性があります。逆位の愚者は衝動と引き下がりの間のリズムを見つけるよう求めます。'}},
+  {id:'magician', nameCH:'魔術師',  nameEN:'The Magician',  nameJA:'魔術師',    sym:'⚗️',num:'I',   elem:'水星',
+   zh:{up:'魔術師面前擺著四元素的工具，象徵你此刻擁有一切所需的資源與能力。這是整合並展示自身技能的時機——你的創意、溝通力、執行力都可以發揮到最大值。重點是：你已經具備，只差主動出手。',rev:'資源明明在手，卻不知如何運用，或者正在濫用某項才能換取短期利益。逆位魔術師常暗示自我懷疑讓你無法發揮全力，或者某個計畫缺少了整合所有面向的意志力。'},
+   en:{up:'The Magician\'s table holds all four elements — you have every resource and ability you need right now. This is the time to integrate and demonstrate your skills. The point is: you already have what it takes; now act.',rev:'Resources are at hand but unused, or a talent is being misused for short-term gain. The reversed Magician often signals self-doubt preventing full expression, or a plan lacking the will to integrate all dimensions.'},
+   ja:{up:'魔術師のテーブルには4元素の道具が揃っています——今あなたには必要なリソースと能力がすべて揃っています。スキルを統合し発揮する時です。重要なのは：すでに持っている。あとは行動するだけ。',rev:'リソースは手元にあるが使われていないか、才能が短期的な利益のために誤用されています。逆位の魔術師は自己不信が完全な発揮を妨げているか、計画が統合の意志を欠いていることを示唆します。'}},
+  {id:'priestess',nameCH:'女祭司',  nameEN:'The High Priestess',nameJA:'女教皇', sym:'🌙',num:'II',  elem:'月亮',
+   zh:{up:'女祭司靜坐於兩柱之間，她的智慧來自傾聽而非說話。你的直覺訊號此刻特別準確——那些一閃而過的念頭、某種莫名的感受，都值得停下來細細品味。答案不在外部，而在你自己的深水之下。',rev:'直覺的通道可能被噪音堵塞——過多的外部意見、資訊焦慮、或不肯面對某個你其實已經知道的真相。逆位女祭司提醒你：你明明感覺到了，為什麼還在迴避？'},
+   en:{up:'The High Priestess sits between two pillars; her wisdom comes from listening, not speaking. Your intuition is especially accurate now — fleeting thoughts and nameless feelings are worth pausing to sense. The answers are not outside; they are in your own depths.',rev:'The intuitive channel may be blocked by noise — too many outside opinions, information anxiety, or refusing to face a truth you already know. The reversed High Priestess asks: you already feel it; why are you avoiding it?'},
+   ja:{up:'女教皇は二本の柱の間に静かに座っています。彼女の知恵は語ることではなく聞くことから来ます。あなたの直感は今特に正確です——一瞬の思いや名もない感覚は立ち止まって味わう価値があります。答えは外ではなく、あなた自身の深みの中に。',rev:'直感のチャンネルがノイズでふさがれているかもしれません——外部の意見が多すぎる、情報不安、またはすでに知っている真実に向き合うことを拒んでいる。逆位の女教皇は問います：すでに感じているのに、なぜ避けているの？'}},
+  {id:'empress',  nameCH:'女皇',    nameEN:'The Empress',   nameJA:'女帝',      sym:'🌹',num:'III', elem:'金星',
+   zh:{up:'女皇代表豐盛的創造力與感官的滋養。這是讓你的創意自由流動的好時機，不要因為「還不夠完美」就壓抑那股表達衝動。同時也提醒你照顧好自己的身體與感受——創作力的根基是自我滋養。',rev:'創造力可能出現堵塞，或者你正在過度給予、忽略自己的需求。逆位女皇有時也暗示對豐盛的不信任——害怕失去讓你抓得太緊，反而讓能量無法流動。'},
+   en:{up:'The Empress represents abundant creativity and sensory nourishment. Let your creative energy flow freely — do not suppress the impulse to express because it is "not perfect enough." Also, care for your body and feelings; self-nourishment is the foundation of creative power.',rev:'Creative energy may be blocked, or you are over-giving and ignoring your own needs. The reversed Empress sometimes signals mistrust of abundance — fear of loss causing you to hold too tight, which prevents energy from flowing.'},
+   ja:{up:'女帝は豊かな創造性と感覚の滋養を表します。創造エネルギーを自由に流しましょう——「まだ完璧じゃない」という理由で表現衝動を抑えないで。また体と感情を大切に——自己滋養が創造力の基盤です。',rev:'創造的エネルギーが滞っているか、与えすぎて自分自身のニーズを無視しているかもしれません。逆位の女帝は豊かさへの不信を示すことがあります——失うことへの恐れが強く握りすぎてエネルギーが流れなくなっています。'}},
+  {id:'emperor',  nameCH:'皇帝',    nameEN:'The Emperor',   nameJA:'皇帝',      sym:'👑',num:'IV',  elem:'牡羊',
+   zh:{up:'皇帝穩坐王座，代表紀律、結構與長遠的建設意志。需要你主動為某件事建立框架——計畫、邊界、或清楚的優先順序。別等別人來告訴你怎麼做，主動掌舵才是這股能量的展現。',rev:'控制欲可能過強，或者相反地，完全缺乏紀律讓計畫散漫。逆位皇帝也可能暗示某個外部的權威正在壓制你的自主性，需要留意是否有不合理的規則在阻礙你前進。'},
+   en:{up:'The Emperor sits firmly on his throne — discipline, structure, and long-term building will. You are called to actively create frameworks: plans, boundaries, or clear priorities. Don\'t wait for others to direct you; taking the helm is this energy\'s expression.',rev:'Control may be too strong, or discipline is entirely lacking, making plans scattered. The reversed Emperor may also indicate an external authority suppressing your autonomy — watch for unreasonable rules blocking your progress.'},
+   ja:{up:'皇帝は王座にしっかりと座っています——規律、構造、長期的な構築の意志。何かのためにフレームワークを積極的に作ることが求められています：計画、境界線、または明確な優先順位。他の人の指示を待つのではなく、舵を取ることがこのエネルギーの表れです。',rev:'コントロールが強すぎるか、逆に完全に規律が欠如して計画が散漫になっているかもしれません。逆位の皇帝はまた、外部の権威があなたの自律性を抑制していることを示す場合があります。'}},
+  {id:'hierophant',nameCH:'教皇',   nameEN:'The Hierophant',nameJA:'法王',      sym:'🏛️',num:'V',   elem:'金牛',
+   zh:{up:'教皇連結傳統智慧與系統性知識。可能需要尋求某位前輩或導師的意見，或者遵循某套已驗證的方法行事。有時候不需要發明新輪子，站在巨人肩膀上反而能走得更穩更遠。',rev:'對傳統規範的盲目遵從正在限制你的視野，或者你正在挑戰某個體制卻遭遇阻力。逆位教皇提醒你：內在的信仰與外部的規範不一定要完全一致，找到那條屬於你自己的道路。'},
+   en:{up:'The Hierophant connects traditional wisdom with systematic knowledge. You may need to seek a mentor\'s guidance or follow a proven method. Sometimes you don\'t need to reinvent the wheel — standing on the shoulders of giants lets you go farther.',rev:'Blind adherence to tradition is limiting your vision, or you are challenging a system and meeting resistance. The reversed Hierophant reminds you: inner belief and outer convention don\'t have to fully align. Find your own path.'},
+   ja:{up:'法王は伝統的な知恵と体系的な知識をつなぎます。先輩や師匠の意見を求めるか、実績ある方法に従う必要があるかもしれません。時には車輪を再発明する必要はありません——巨人の肩の上に立つと、より安定して遠くへ行けます。',rev:'伝統的な規範への盲目的な従順があなたの視野を制限しているか、体制に異議を唱えて抵抗に遭っています。逆位の法王は思い出させます：内なる信念と外部の規範は完全に一致する必要はありません。'}},
+  {id:'lovers',   nameCH:'戀人',    nameEN:'The Lovers',    nameJA:'恋人',      sym:'💛',num:'VI',  elem:'雙子',
+   zh:{up:'戀人牌的核心不只是感情，而是「對齊」——你的選擇是否真的符合你的深層價值觀？可能面臨一個需要認真取捨的決定，問問自己：哪一條路是和靈魂最誠實的那一個，而不只是最方便的那一個。',rev:'有些決定正在被迴避，或者某段關係（工作、感情、合作）中存在根本的價值觀不合。逆位戀人也可能暗示你正在做違背自己本心的選擇，那份不自在的感覺值得正視。'},
+   en:{up:'The Lovers card is not only about romance — it\'s about alignment. Do your choices truly reflect your deepest values? A decision requiring genuine weighing may be ahead. Ask: which path is most honest to your soul, not just the most convenient?',rev:'Some decision is being avoided, or a relationship (work, romantic, collaborative) has a fundamental mismatch of values. The reversed Lovers may also signal you are making a choice against your own heart. That discomfort deserves to be taken seriously.'},
+   ja:{up:'恋人カードはロマンスだけでなく「整合」についてです。あなたの選択は本当に深い価値観を反映していますか？真剣な取捨選択が必要な決断が迫っているかもしれません。問いかけて：どの道が魂に最も正直か、最も便利なだけではなく。',rev:'何かの決断が先延ばしにされているか、関係（仕事、恋愛、協力）において根本的な価値観の不一致があります。逆位の恋人はあなたが自分の心に反する選択をしていることを示すこともあります。'}},
+  {id:'chariot',  nameCH:'戰車',    nameEN:'The Chariot',   nameJA:'戦車',      sym:'⚔️',num:'VII', elem:'巨蟹',
+   zh:{up:'戰車手馭著兩頭方向相反的獅身人面獸——他的勝利來自同時掌控衝突的力量，而非消滅其中一個。需要一股意志力強行推進某件事，別等所有條件都完美，帶著矛盾與不確定性照樣前進。',rev:'方向失去控制，或者內在的衝突讓你寸步難行。逆位戰車有時也意味著過度強硬、用蠻力推進反而製造更多阻力。需要重新校準方向，而不是踩更大的油門。'},
+   en:{up:'The Charioteer drives two opposing sphinxes — his victory comes from controlling conflicting forces, not eliminating one. Will and drive are needed to push something forward. Don\'t wait for perfect conditions; advance through contradiction and uncertainty.',rev:'Direction is lost, or inner conflict leaves you stuck. The reversed Chariot can also mean forcing forward with brute strength creates more resistance. Recalibrate direction rather than pressing the accelerator harder.'},
+   ja:{up:'戦車の御者は相反する2頭のスフィンクスを操ります——彼の勝利は一方を消すのではなく、相反する力をコントロールすることから来ます。何かを前進させるには意志と推進力が必要です。完璧な条件を待たずに、矛盾と不確実性を抱えて前進して。',rev:'方向性を失っているか、内なる葛藤で身動きが取れなくなっています。逆位の戦車は力ずくで前進すると更なる抵抗を生み出すことも意味します。アクセルを踏み込むのではなく方向を再調整して。'}},
+  {id:'strength', nameCH:'力量',    nameEN:'Strength',      nameJA:'力',        sym:'🦁',num:'VIII',elem:'獅子',
+   zh:{up:'力量牌的圖像是一個女子溫柔地撫開獅子的嘴——真正的力量從不來自壓制，而來自內在的安定與慈悲。可能面對某個讓你焦慮或憤怒的情境，試試看用柔性的方式處理，效果往往遠超過對抗。',rev:'你可能正在用恐懼偽裝成力量，或者過度壓制自己的情緒與需求。逆位力量提醒你：壓抑不等於克服，那頭獅子遲早需要被好好面對，而不是一再地推進籠子裡。'},
+   en:{up:'The Strength card shows a woman gently opening a lion\'s mouth — true strength never comes from suppression but from inner steadiness and compassion. Facing something that stirs anxiety or anger, try handling it with softness; it often works far better than confrontation.',rev:'You may be using fear disguised as strength, or overly suppressing your emotions and needs. The reversed Strength reminds you: suppression is not the same as overcoming. That lion needs to be truly faced eventually, not forced back into a cage again and again.'},
+   ja:{up:'力のカードは女性がライオンの口を優しく開けている様子を示します——真の力は抑圧ではなく内なる安定と慈悲から来ます。不安や怒りを感じることに直面しているなら、柔らかなアプローチを試してみてください。対立よりずっと効果的なことが多いです。',rev:'恐れを力として偽装しているか、感情やニーズを過度に抑圧しているかもしれません。逆位の力は思い出させます：抑圧は克服と同じではありません。そのライオンはいつか本当に向き合われる必要があります。'}},
+  {id:'hermit',   nameCH:'隱者',    nameEN:'The Hermit',    nameJA:'隠者',      sym:'🕯️',num:'IX',  elem:'處女',
+   zh:{up:'隱者獨自在山頂舉著燈——他不是逃離，而是主動選擇獨處以獲得清晰。可能需要從熱鬧中退一退，給自己一些不被打擾的空間來思考某個重要的問題。有些答案只有在安靜中才能聽見。',rev:'獨處變成了孤立，向內探尋變成了逃避現實的藉口。逆位隱者也可能暗示你拒絕了某個本可以幫助你的連結或資源，過度的自我封閉此刻可能比你以為的更有代價。'},
+   en:{up:'The Hermit holds his lantern alone at the mountain peak — not escaping but actively choosing solitude for clarity. You may need to step back from the noise and give yourself uninterrupted space to reflect on something important. Some answers can only be heard in silence.',rev:'Solitude has turned into isolation; inner searching has become an excuse to avoid reality. The reversed Hermit may also indicate refusing a connection or resource that could have helped. Excessive self-enclosure may cost more than you realize.'},
+   ja:{up:'隠者は山の頂上で一人ランタンを掲げています——逃げているのではなく、明晰さのために意図的に孤独を選んでいます。賑わいから一歩引いて、大切なことについて考える邪魔されない空間が必要かもしれません。一部の答えは静寂の中でしか聞こえません。',rev:'孤独が孤立に変わり、内なる探求が現実を避ける言い訳になっています。逆位の隠者は助けになれた繋がりやリソースを拒否していることも示すかもしれません。過度な自己封鎖は思っている以上に代償があるかもしれません。'}},
+  {id:'wheel',    nameCH:'命運之輪',nameEN:'Wheel of Fortune',nameJA:'運命の輪', sym:'☯️',num:'X',   elem:'木星',
+   zh:{up:'命運之輪在轉動——無論此刻在高點還是低點，你都是這個循環的一部分。有某些事正在進入轉折點，新的機遇可能以意想不到的形式出現。保持開放，讓輪子帶著你往前，而不是試圖把它停下來。',rev:'你可能正在抗拒某個早已無可避免的轉變，或者被一連串不順的事弄得士氣低落。逆位命運之輪提醒你：低潮也是循環的一部分，它不是結局，而是下一個上升周期的醞釀期。'},
+   en:{up:'The Wheel of Fortune turns — whether at a high or low point right now, you are part of this cycle. Something is entering a turning point; new opportunities may appear in unexpected forms. Stay open and let the wheel carry you forward rather than trying to stop it.',rev:'You may be resisting an already inevitable change, or a series of setbacks is wearing you down. The reversed Wheel reminds you: downturns are part of the cycle, not the end — they are the incubation period for the next upswing.'},
+   ja:{up:'運命の輪が回っています——今高いところにいても低いところにいても、あなたはこのサイクルの一部です。何かが転換点に入っています；新しい機会が予期しない形で現れるかもしれません。開かれた状態を保ち、止めようとするのではなく輪があなたを前に運ぶのに任せて。',rev:'すでに避けられない変化に抵抗しているか、一連の挫折で士気が低下しています。逆位の輪は思い出させます：低迷もサイクルの一部であり、終わりではありません——次の上昇期の醸成期です。'}},
+  {id:'justice',  nameCH:'正義',    nameEN:'Justice',       nameJA:'正義',      sym:'⚖️',num:'XI',  elem:'天秤',
+   zh:{up:'正義手持天秤與寶劍——她代表的是客觀評估與因果的清晰。某件事需要你做出公正的判斷，不受情緒或偏見左右。同時也意味著你之前的付出與行動，正在進入收穫或結算的時期。',rev:'某件事的評估出現了偏差，或者你正在逃避一個你明知正確卻不想面對的決定。逆位正義也可能暗示某個不公平的對待，或者你對自己的標準比對別人嚴苛許多。'},
+   en:{up:'Justice holds scales and sword — she represents objective assessment and the clarity of cause and effect. Something calls for an impartial judgment, unmoved by emotion or bias. It also signals a time when your past efforts and actions are entering a period of harvest or reckoning.',rev:'An evaluation has gone off-balance, or you are avoiding a decision you know is right but don\'t want to face. The reversed Justice may also indicate unfair treatment, or that your standards for yourself are far harsher than for others.'},
+   ja:{up:'正義は天秤と剣を持っています——客観的な評価と因果の明晰さを表します。感情や偏見に左右されずに公正な判断が求められています。また、以前の努力と行動が収穫または清算の時期に入っていることも意味します。',rev:'評価が偏ってしまっているか、正しいとわかっているが向き合いたくない決断を避けています。逆位の正義はまた不公平な扱いを示すこともあります。または自分への基準が他人よりはるかに厳しいかもしれません。'}},
+  {id:'hangedman',nameCH:'倒吊人',  nameEN:'The Hanged Man', nameJA:'吊るされた男',sym:'🌊',num:'XII', elem:'海王',
+   zh:{up:'倒吊人自願倒掛在樹上，他臉上帶著光暈——這種靜止是為了換取一個截然不同的視角。某件讓你焦躁的事，也許正需要你換個角度來看：原本以為是阻礙的，可能是一個你還沒讀懂的禮物。',rev:'這個暫停狀態持續太久了，或者你正在做無謂的犧牲卻沒有換來任何洞見。逆位倒吊人有時也代表終於從停滯中走出，行動的時機正在到來——確認你是因為清醒才移動，而非只是不耐煩。'},
+   en:{up:'The Hanged Man voluntarily hangs upside-down with a halo on his face — this stillness is to gain a completely different perspective. Something making you restless may need a new angle: what seemed an obstacle might be a gift you haven\'t yet understood.',rev:'This pause has gone on too long, or you are making pointless sacrifices without gaining any insight. The reversed Hanged Man sometimes signals finally emerging from stagnation — make sure you move because of clarity, not just impatience.'},
+   ja:{up:'吊るされた男は自発的に逆さまに垂れ下がり、顔に光輪があります——この静止は全く異なる視点を得るためです。あなたを落ち着かなくさせていることは新しい角度が必要かもしれません：障害に見えていたものが、まだ理解していない贈り物かもしれません。',rev:'この一時停止が長く続きすぎているか、何の洞察も得られないまま無駄な犠牲をしています。逆位の吊るされた男は停滞からついに抜け出すことを示すこともあります——苛立ちだけではなく明晰さゆえに動いていることを確認して。'}},
+  {id:'death',    nameCH:'死神',    nameEN:'Death',         nameJA:'死神',      sym:'🦋',num:'XIII',elem:'天蠍',
+   zh:{up:'死神牌的圖像裡太陽正在升起——這不是終結，而是蛻變。某個舊的身份、習慣、或關係模式已走到它的自然盡頭。不需要強行挽留，讓它結束，才能騰出空間迎接真正屬於下一個你的事物。',rev:'你正在抗拒一個早該結束的事物，或者一個應有的蛻變被無限期地拖延。逆位死神的代價是：你花費大量能量維持一個已死的事物繼續存在，而這股能量本可以用來創造全新的東西。'},
+   en:{up:'The sun rises in the Death card — this is not an ending but a transformation. An old identity, habit, or relational pattern has reached its natural conclusion. No need to force it to stay; letting it end clears the space for what truly belongs to the next version of you.',rev:'You are resisting something that should have ended, or a necessary transformation has been indefinitely postponed. The cost of the reversed Death: enormous energy is spent keeping a dead thing alive, energy that could have created something entirely new.'},
+   ja:{up:'死神のカードには太陽が昇っています——これは終わりではなく変容です。古いアイデンティティ、習慣、または関係パターンが自然な終わりを迎えました。無理に引き留める必要はありません；終わらせることで次のあなたに本当に属するもののための空間が開きます。',rev:'すでに終わるべきだったものに抵抗しているか、必要な変容が無期限に先延ばしにされています。逆位の死神のコスト：死んだものを生き続けさせるために大量のエネルギーが費やされており、そのエネルギーは全く新しいものを作るために使えたはずです。'}},
+  {id:'temperance',nameCH:'節制',   nameEN:'Temperance',    nameJA:'節制',      sym:'🌈',num:'XIV', elem:'射手',
+   zh:{up:'節制天使將水在兩個杯子之間緩緩流動——她代表的是煉金術式的耐心整合。不適合急功近利，最好的結果來自細火慢燉、一點一點地調整比例。你正在進行的某個「融合」，需要時間才能看出它的美麗。',rev:'失衡正在某個地方悄悄發生——工作與休息、給予與接受、理性與感性之間的比例需要重新調整。逆位節制也可能意味著你對某件事過於極端，中道的力量此刻比任何激進行動都更有效。'},
+   en:{up:'The Temperance angel slowly pours water between two cups — she represents alchemical, patient integration. Not a time for quick wins; the best results come from slow fire and gradual adjustment of proportions. Some "blending" you are working on needs time to reveal its beauty.',rev:'Imbalance is quietly developing somewhere — the proportion between work and rest, giving and receiving, thinking and feeling needs realignment. The reversed Temperance may also mean you are being too extreme about something; the power of the middle way is more effective right now than any radical action.'},
+   ja:{up:'節制の天使はゆっくりと2つのカップの間で水を注いでいます——錬金術的で忍耐強い統合を表します。速攻を狙う時ではありません；最良の結果はゆっくりした火と段階的な比率の調整から来ます。取り組んでいる「融合」は美しさが現れるまで時間が必要です。',rev:'どこかでバランスが崩れ始めています——仕事と休息、与えることと受け取ること、考えることと感じることの比率を再調整する必要があります。逆位の節制はまた何かについて極端すぎることを意味するかもしれません；今は中道の力が急進的な行動よりも効果的です。'}},
+  {id:'devil',    nameCH:'惡魔',    nameEN:'The Devil',     nameJA:'悪魔',      sym:'🔗',num:'XV',  elem:'摩羯',
+   zh:{up:'偉特版惡魔牌的圖像裡，那對情侶的鎖鏈是鬆的——他們可以離開，卻選擇留下。這張牌指向一種你明知道對你不好卻依然被它吸引的事物：可能是某種思維模式、某個執念。這是看清楚那條鏈子的好時機。',rev:'逃脫的過程已經開始，或者你正在意識到某個讓你受困的模式。逆位惡魔是一個強而有力的信號：自由近了，但需要你主動做出那個改變，而不是等待情況自動改善。'},
+   en:{up:'In the Rider-Waite Devil card, the couple\'s chains are loose — they could leave but choose to stay. This card points to something you know is not good for you yet remain attracted to: perhaps a thought pattern, an obsession. Now is a good time to see the chain clearly.',rev:'The escape process has begun, or you are becoming aware of a pattern keeping you trapped. The reversed Devil is a powerful signal: freedom is near, but requires you to actively make the change rather than waiting for circumstances to automatically improve.'},
+   ja:{up:'ライダー・ウェイト版の悪魔カードでは、カップルの鎖は緩んでいます——離れることができますが留まることを選びます。このカードはあなたにとって良くないとわかっていながらも惹かれ続けているものを指します：思考パターン、執着かもしれません。鎖を明確に見る良い時です。',rev:'脱出のプロセスが始まっているか、あなたを閉じ込めているパターンに気づき始めています。逆位の悪魔は強力なシグナルです：自由は近い、しかし状況が自動的に改善するのを待つのではなく、積極的に変化を起こす必要があります。'}},
+  {id:'tower',    nameCH:'塔',      nameEN:'The Tower',     nameJA:'塔',        sym:'⚡',num:'XVI', elem:'火星',
+   zh:{up:'閃電擊中塔頂，那些被錯誤信念撐起來的結構轟然倒塌——這是一種粗暴但必要的清除。可能有某件讓你措手不及的事，但塔牌說：那些倒下的，本來就應該倒下。從廢墟裡站起來的你，比那棟建築更真實。',rev:'衝擊已經被你消化了一部分，或者一個應該發生的崩塌被你暫時「管控」住——但那道裂縫還在。逆位塔提醒你：延遲必要的改變不是保護，而是讓問題在更深的地方繼續累積。'},
+   en:{up:'Lightning strikes the Tower\'s crown; structures built on false beliefs collapse dramatically — a rough but necessary clearing. Something may catch you off guard, but the Tower says: what falls was meant to fall. The you who rises from the rubble is more real than that building ever was.',rev:'The impact has been partly absorbed, or a collapse that should happen has been temporarily "managed" — but the crack is still there. The reversed Tower reminds you: delaying necessary change is not protection; it lets the problem accumulate in deeper places.'},
+   ja:{up:'稲妻が塔の頂上を打ち、誤った信念で支えられていた構造が崩れ落ちます——粗暴ですが必要な一掃です。不意打ちを食らうことがあるかもしれませんが、塔のカードは言います：倒れたものは、倒れるべきだったのです。瓦礫から立ち上がるあなたは、その建物よりも本物です。',rev:'衝撃はある程度消化されているか、起きるべき崩壊が一時的に「管理」されています——しかし亀裂はまだそこにあります。逆位の塔は思い出させます：必要な変化を遅らせることは保護ではなく、問題をより深いところで積み重ねさせています。'}},
+  {id:'star',     nameCH:'星星',    nameEN:'The Star',      nameJA:'星',        sym:'✨',num:'XVII',elem:'水瓶',
+   zh:{up:'星星牌的女神裸身跪在水邊，把水澆回大地——她代表一種毫無保留的信任與希望。這是讓自己好好被療癒的時機，讓那些因過度緊繃而關閉的感受重新流動。靈感也特別充沛，讓它自然湧現而不要強迫它變成某種形狀。',rev:'你可能對某件重要的事失去了信心，或者那股療癒的能量被自我批評堵住了。逆位星星有時也代表對未來過度理想化，以至於對眼前真實的美好視而不見。'},
+   en:{up:'The Star\'s goddess kneels bare by the water, pouring water back into the earth — she represents unconditional trust and hope. This is a time to let yourself be truly healed, to let feelings closed off by over-tension flow again. Inspiration is especially abundant; let it arise naturally without forcing it into a shape.',rev:'You may have lost faith in something important, or the healing energy is blocked by self-criticism. The reversed Star sometimes represents over-idealizing the future to the point of being blind to the real beauty in front of you right now.'},
+   ja:{up:'星のカードの女神は水辺で裸でひざまずき、水を地に注ぎ戻しています——無条件の信頼と希望を表します。本当に癒やされる時です、過度な緊張で閉じていた感情が再び流れるのを許してください。インスピレーションは特に豊かです；形を強制するのではなく自然に湧き出るのに任せて。',rev:'何か重要なことへの信頼を失っているか、癒やしのエネルギーが自己批判でふさがれています。逆位の星は時に、目の前の本当の美しさが見えなくなるほど未来を理想化しすぎることを表します。'}},
+  {id:'moon',     nameCH:'月亮',    nameEN:'The Moon',      nameJA:'月',        sym:'🌕',num:'XVIII',elem:'雙魚',
+   zh:{up:'月亮照出水中的影像——那些影像是真實的投射，但不是全部的真相。你的感知可能被某種恐懼或焦慮扭曲，讓事情看起來比實際更複雜或更危險。在做重大判斷之前，先問問自己：我看到的，是真實還是我的想像？',rev:'迷霧正在消散，某個長期讓你不安的謎終於開始露出真相。逆位月亮也可能暗示壓抑已久的情緒或直覺訊號正在浮出水面，這是面對而非迴避它的時機。'},
+   en:{up:'The Moon reflects images in the water — those images are real projections but not the whole truth. Your perception may be distorted by some fear or anxiety, making things seem more complex or dangerous than they are. Before making a major judgment, ask yourself: is what I see real, or is it my imagination?',rev:'The fog is lifting; a mystery that has long unsettled you is beginning to reveal the truth. The reversed Moon may also signal that long-suppressed emotions or intuitive signals are rising to the surface. This is the time to face, not avoid, them.'},
+   ja:{up:'月は水面に映像を映し出します——それらのイメージは本物の投影ですが、全ての真実ではありません。あなたの認識は何らかの恐れや不安によって歪められ、物事が実際よりも複雑または危険に見えているかもしれません。重大な判断をする前に自分に問いかけて：見ているものは現実か、私の想像か？',rev:'霧が晴れてきています；長い間不安にさせていた謎が真実を現し始めています。逆位の月はまた長い間抑圧されていた感情や直感のシグナルが浮かび上がってきていることを示すかもしれません。向き合う時です。'}},
+  {id:'sun',      nameCH:'太陽',    nameEN:'The Sun',       nameJA:'太陽',      sym:'☀️',num:'XIX', elem:'太陽',
+   zh:{up:'太陽牌裡的孩子在白馬上歡笑奔跑——這是一種無拘束的喜悅與生命力。有一種清明與活力正在加持你，事情比你預期的順利，你的存在本身就有吸引力。讓自己被看見，不需要縮小。',rev:'這股活力可能被過度的自我審查壓制著，或者某種樂觀被誇大到了脫離現實的程度。逆位太陽提醒你：真正的喜悅不需要表演，但也不該被刻意隱藏。'},
+   en:{up:'The Sun\'s child laughs and gallops on a white horse — unrestrained joy and vitality. Clarity and energy are supporting you; things go more smoothly than expected, and your presence itself is attractive. Let yourself be seen; there is no need to make yourself smaller.',rev:'This vitality may be suppressed by excessive self-censorship, or optimism has been amplified to the point of being disconnected from reality. The reversed Sun reminds you: true joy needs no performance, but it also shouldn\'t be deliberately hidden.'},
+   ja:{up:'太陽のカードの子供は白い馬の上で笑いながら駆けています——自由な喜びと生命力。明晰さとエネルギーがあなたをサポートしています；物事は予想よりもスムーズに進み、あなたの存在自体に引力があります。見られることを許してください；小さくなる必要はありません。',rev:'この活力が過度な自己検閲によって抑えられているか、楽観主義が現実から切り離されるほど誇張されています。逆位の太陽は思い出させます：本当の喜びはパフォーマンスを必要としませんが、意図的に隠されるべきでもありません。'}},
+  {id:'judgement',nameCH:'審判',    nameEN:'Judgement',     nameJA:'審判',      sym:'🎺',num:'XX',  elem:'冥王',
+   zh:{up:'審判牌的號角聲是一個喚醒——召喚你從某種沉睡狀態中起身，重新評估自己的人生方向。可能有一個強而有力的洞見或外部事件，提醒你某件早該認真對待的事。這是一個重新「召喚自己」的時刻。',rev:'那個覺醒的呼喚你一直在忽略，或者你對自己的評判過於嚴苛以至於無法原諒自己向前走。逆位審判也可能暗示你被某個尚未處理完的舊事牢牢拖住，那件事需要被清算才能讓你輕裝前進。'},
+   en:{up:'The Judgement card\'s trumpet call is an awakening — summoning you out of some state of sleep to reassess your life\'s direction. A powerful insight or external event may remind you of something you should have taken seriously long ago. This is a moment to "re-summon yourself."',rev:'The call to awakening you have been ignoring, or you are judging yourself so harshly that you cannot forgive yourself enough to move forward. The reversed Judgement may also signal being held back by unfinished old business that needs settling for you to travel light.'},
+   ja:{up:'審判のカードのトランペットの音は覚醒です——何らかの眠りの状態から起き上がり、人生の方向を再評価するよう呼びかけています。強力な洞察や外部の出来事が、ずっと前に真剣に扱うべきだったことを思い出させるかもしれません。「自分を再召喚する」瞬間です。',rev:'覚醒への呼びかけを無視し続けているか、自分への判断が厳しすぎて前に進むために自分を許せません。逆位の審判はまた、清算が必要な未完の古い事柄に縛られていることを示すかもしれません。'}},
+  {id:'world',    nameCH:'世界',    nameEN:'The World',     nameJA:'世界',      sym:'🌍',num:'XXI', elem:'土星',
+   zh:{up:'世界牌的舞者在月桂花環中旋轉，四角有四活物見證——這是一個周期的圓滿完成。某件事正走到它漂亮的收尾，值得好好慶祝這段旅程。同時，圓滿也意味著下一個更大的循環即將展開，你已準備好了。',rev:'某件事「差一點」就完成了卻遲遲無法落地，或者你停留在一個已完成的章節太久，不願意承認它已結束。逆位世界有時也暗示缺少了整合——事情表面上做完了，但內在的學習還沒消化。'},
+   en:{up:'The World dancer spins in a laurel wreath witnessed by four living creatures — the perfect completion of a cycle. Something is reaching its beautiful conclusion; the journey deserves to be celebrated. And: completion means the next, larger cycle is about to unfold. You are ready.',rev:'Something is "almost done" but cannot land, or you have been staying too long in an already-completed chapter, unwilling to acknowledge it is over. The reversed World sometimes signals missing integration — things look done on the surface, but the inner learning has not yet been digested.'},
+   ja:{up:'世界の踊り手は月桂樹の花輪の中で回転し、四隅の四つの生き物が証人となっています——サイクルの完璧な完成です。何かが美しい結末を迎えています；この旅は祝う価値があります。そして：完成は次のより大きなサイクルが展開しようとしていることを意味します。あなたは準備ができています。',rev:'何かが「もう少し」で完成しながらなかなか着地できないか、すでに完成した章に長く留まりすぎて、それが終わったことを認めたくありません。逆位の世界は時に統合の欠如を示します——表面上は終わっているが、内なる学びがまだ消化されていません。'}},
+
+  // WANDS (14)
+  {id:'w1',nameCH:'權杖一',nameEN:'Ace of Wands',   nameJA:'ワンドのエース',sym:'🔥',num:'Ace',elem:'火',zh:{up:'一根充滿生命力的枝條從手中伸出——新的熱情、想法或計畫正在萌芽。有某股衝動值得認真對待，它可能是你下一個階段的開端。',rev:'那股熱情或許還未找到方向，衝動容易轉瞬即逝。先確認這個念頭是否真的符合你的核心動機，才值得全力投入。'},en:{up:'A living branch emerges from a hand — new passion, ideas, or plans are sprouting. An impulse deserves serious attention; it may be the beginning of your next chapter.',rev:'That passion has yet to find direction; impulse can be fleeting. First confirm whether this idea truly aligns with your core motivation before investing fully.'},ja:{up:'生命力あふれる枝が手から伸び出ています——新しい情熱、アイデア、計画が芽吹いています。ある衝動は真剣に受け止める価値があります；次の段階の始まりかもしれません。',rev:'その情熱はまだ方向を見つけていないかもしれません；衝動は束の間のものです。完全に投入する前に、このアイデアが本当に核心的な動機と一致するか確認して。'}},
+  {id:'w2',nameCH:'權杖二',nameEN:'Two of Wands',   nameJA:'ワンドの2',    sym:'🔥',num:'2',  elem:'火',zh:{up:'你站在高處眺望遠方——計畫已成形，世界在你腳下展開。這是擬定藍圖、確認長遠方向的好時機，別被眼前的小事分散了那份大視野。',rev:'計畫停留在想像中遲遲未能落地，或者對未來的選擇感到猶豫不決。需要更多行動，而不只是更多思考。'},en:{up:'You stand at height surveying the distance — plans are formed, the world unfolds at your feet. A good time to draft blueprints and confirm long-range direction. Do not let small immediate things distract from that wider vision.',rev:'Plans remain in imagination, unable to land, or you feel indecisive about future choices. More action is needed, not more thinking.'},ja:{up:'あなたは高い場所から遠くを見渡しています——計画が形になり、世界があなたの足元に広がっています。青写真を描き、長期的な方向を確認する良い時です。目の前の小事で広い視野を散漫にしないで。',rev:'計画は想像の中に留まってなかなか着地できないか、将来の選択に迷っています。もっと多くの行動が必要です、もっと多くの思考ではなく。'}},
+  {id:'w3',nameCH:'權杖三',nameEN:'Three of Wands', nameJA:'ワンドの3',    sym:'🔥',num:'3',  elem:'火',zh:{up:'船已出海——你早先的努力與投資正在擴展出去。有關拓展、等待回報或進入新領域的能量流動，保持耐心且持續關注。',rev:'擴張計畫遭遇阻礙，或者某個合作對象未能如期交付。需要重新評估那些你原本理所當然的預期。'},en:{up:'The ships have set sail — your earlier efforts and investments are expanding outward. Regarding expansion, awaiting returns, or entering new territory, stay patient and keep watching.',rev:'Expansion plans encounter obstacles, or a collaborator fails to deliver as expected. Time to reassess the assumptions you had taken for granted.'},ja:{up:'船はすでに出発しました——あなたの以前の努力と投資が外に広がっています。拡大、リターンの待機、または新しい領域への参入について、辛抱強く継続的に注目してください。',rev:'拡大計画が障害に遭遇しているか、協力者が期待通りに提供できていません。当然と思っていた前提を再評価する時です。'}},
+  {id:'w4',nameCH:'權杖四',nameEN:'Four of Wands',  nameJA:'ワンドの4',    sym:'🔥',num:'4',  elem:'火',zh:{up:'豐收的慶典！這張牌代表暫時的穩定與里程碑的達成。適合慶祝完成了什麼、感謝支持你的人，並享受這段安定的片刻。',rev:'慶祝的氣氛被不和諧打斷，或者某個期待中的成果出現了延遲。也許那個「家」的感覺需要向內尋找，而非向外。'},en:{up:'A harvest celebration! This card represents temporary stability and the reaching of a milestone. A good time to celebrate completions, thank those who have supported you, and enjoy this moment of settledness.',rev:'The celebratory atmosphere is disrupted by discord, or an expected outcome is delayed. Perhaps the feeling of "home" needs to be sought inwardly rather than outwardly.'},ja:{up:'豊穣の祭典！このカードは一時的な安定とマイルストーンの達成を表します。完成したことを祝い、サポートしてくれた人に感謝し、この安定した瞬間を楽しむのに適しています。',rev:'お祝いの雰囲気が不和によって中断されているか、期待していた成果に遅れが出ています。「家」の感覚は外ではなく内側に求める必要があるかもしれません。'}},
+  {id:'w5',nameCH:'權杖五',nameEN:'Five of Wands',  nameJA:'ワンドの5',    sym:'🔥',num:'5',  elem:'火',zh:{up:'多方力量同時較勁——競爭、衝突、或充滿活力的碰撞。可能面對不同意見或資源的爭奪，但這種張力也可能激發出意想不到的創意火花。',rev:'衝突轉為內耗，或者你正在躲避一個其實需要正面迎接的競爭。也可能是某場混亂終於開始平息。'},en:{up:'Multiple forces compete simultaneously — competition, conflict, or energetic collision. You may face disputes or resource struggles, but this tension can also spark unexpected creative inspiration.',rev:'Conflict has turned into internal attrition, or you are avoiding a competition that actually needs to be faced directly. It may also be that some chaos is finally beginning to settle.'},ja:{up:'複数の力が同時に競い合っています——競争、衝突、または活力ある衝突。異なる意見やリソースをめぐる争いに直面するかもしれませんが、この緊張が予期しない創造的なひらめきを引き起こすこともあります。',rev:'衝突が内部消耗に変わっているか、本当は正面から向き合う必要がある競争を避けています。ある混乱がようやく落ち着き始めているかもしれません。'}},
+  {id:'w6',nameCH:'權杖六',nameEN:'Six of Wands',   nameJA:'ワンドの6',    sym:'🔥',num:'6',  elem:'火',zh:{up:'勝利遊行！有某件事值得驕傲——被認可、獲得肯定或完成一個公開的成就。接受那份榮耀，不要謙虛到否定自己的努力。',rev:'勝利來得不如預期，或者對他人的認可過度依賴讓你失去了自主性。提醒自己：你的價值不需要外部的掌聲來確認。'},en:{up:'Victory parade! Something is worth being proud of — recognition, affirmation, or completing a public achievement. Accept that honor; do not be so humble as to deny your own efforts.',rev:'Victory arrives less than expected, or over-reliance on others\' recognition has eroded your autonomy. Remind yourself: your value does not need external applause to be confirmed.'},ja:{up:'勝利のパレード！誇る価値があること——認識、肯定、または公的な成果の完成。その栄誉を受け入れてください；自分の努力を否定するほど謙虚にならないで。',rev:'勝利が期待ほどではないか、他者の承認への過度な依存があなたの自律性を損なっています。自分に言い聞かせて：あなたの価値は外部の拍手なしに確認できます。'}},
+  {id:'w7',nameCH:'權杖七',nameEN:'Seven of Wands', nameJA:'ワンドの7',    sym:'🔥',num:'7',  elem:'火',zh:{up:'你站在制高點，面對從下方湧來的挑戰。需要捍衛某個你相信的立場或成果，堅守住那個陣地——你有這個能力和優勢。',rev:'防禦變成了偏執，或者你正在保衛一個其實已不值得耗盡心力的東西。重新評估哪些山頭值得守，哪些可以放手。'},en:{up:'You stand at the high ground facing challenges rising from below. Something you believe in or have built needs defending; hold that position — you have the ability and the advantage.',rev:'Defense has turned into paranoia, or you are protecting something no longer worth the total expenditure of energy. Reassess which hills are worth holding and which can be released.'},ja:{up:'あなたは制高点に立ち、下から押し寄せる挑戦に直面しています。信じていること、または構築したものを守る必要があります；その陣地を維持してください——あなたには能力と優位性があります。',rev:'防御が偏執になっているか、もうエネルギーを使い果たすほどの価値がないものを守っています。どの山は守る価値があり、どれを手放せるか再評価して。'}},
+  {id:'w8',nameCH:'權杖八',nameEN:'Eight of Wands', nameJA:'ワンドの8',    sym:'🔥',num:'8',  elem:'火',zh:{up:'八根權杖疾速飛越空中——事情正在快速推進！行動、溝通、旅行或訊息的能量特別快，順著這股速度走，不要阻礙它的流動。',rev:'事情卡住了，訊息傳遞出現誤差，或者速度太快導致某個環節出現失誤。放慢一點，確認細節是否已跟上那個速度。'},en:{up:'Eight wands fly rapidly through the air — things are progressing fast! The energy of action, communication, travel, or information moves especially quickly. Go with this speed; do not obstruct its flow.',rev:'Things are stuck, communication has errors, or moving too fast caused a mistake in some link. Slow down slightly and confirm whether the details have kept up with that speed.'},ja:{up:'8本のワンドが空中を素早く飛んでいます——物事が急速に進んでいます！行動、コミュニケーション、旅行、または情報のエネルギーが特に速いです。このスピードに乗って；流れを妨げないで。',rev:'物事が詰まっているか、コミュニケーションにエラーが出ているか、速すぎてどこかの環節でミスが起きました。少し減速して、詳細がそのスピードに追いついているか確認して。'}},
+  {id:'w9',nameCH:'權杖九',nameEN:'Nine of Wands',  nameJA:'ワンドの9',    sym:'🔥',num:'9',  elem:'火',zh:{up:'傷痕累累卻仍然站立——你已走過了許多，這份韌性是真實的。需要保護你已建立的成果，同時也要注意是否過度防衛讓你無法接受真正需要的支持。',rev:'疲憊感壓過了韌性，或者你的防禦機制讓你拒絕了一些本可以幫助你的事物。承認自己需要喘息不是示弱。'},en:{up:'Scarred but still standing — you have been through a great deal; this resilience is real. Protect what you have built, but also watch whether over-defending prevents you from accepting the support you genuinely need.',rev:'Exhaustion is overriding resilience, or your defense mechanisms have caused you to reject things that could have helped you. Admitting you need a rest is not weakness.'},ja:{up:'傷だらけでもまだ立っています——多くを経験してきました；このレジリエンスは本物です。構築したものを守る必要がありますが、過度な防御が本当に必要なサポートを受け取ることを妨げていないか注意してください。',rev:'疲労がレジリエンスを上回っているか、防衛機制が助けになれたものを拒否させました。休息が必要だと認めることは弱さではありません。'}},
+  {id:'w10',nameCH:'權杖十',nameEN:'Ten of Wands',  nameJA:'ワンドの10',   sym:'🔥',num:'10', elem:'火',zh:{up:'負重前行——你扛著太多了。是時候誠實地評估哪些責任是你的，哪些是你多攬過來的。學會放下或委派部分任務，比繼續硬撐更有智慧。',rev:'這些重擔終於有機會卸下，或者你開始理解為何自己一直承擔那麼多。也可能是長期壓力即將到達一個需要正視的臨界點。'},en:{up:'Carrying a burden forward — you are carrying too much. Time to honestly assess which responsibilities are truly yours and which you have taken on unnecessarily. Learning to put down or delegate some tasks is wiser than continuing to push through.',rev:'These burdens finally have a chance to be set down, or you are beginning to understand why you have been carrying so much. It may also be that long-term pressure is approaching a tipping point that needs to be faced.'},ja:{up:'重荷を背負って前進——あなたは抱えすぎています。どの責任が本当に自分のもので、どれを不必要に引き受けたか正直に評価する時です。一部のタスクを手放すか委任することを学ぶのは、押し続けるよりも賢明です。',rev:'これらの重荷についにおろす機会が来ているか、なぜそれほど多く背負ってきたのかを理解し始めています。長期的なプレッシャーが直視が必要な転換点に近づいているかもしれません。'}},
+  {id:'wp',nameCH:'權杖侍者',nameEN:'Page of Wands',  nameJA:'ワンドのペイジ', sym:'🔥',num:'Page',elem:'火',zh:{up:'充滿好奇的年輕能量到來——新訊息、靈感或一個讓你雀躍的想法正在叩門。對新事物保持開放，那個靈感可能就是下一個重要計畫的種子。',rev:'衝動超過了判斷，或者某個訊息不夠可靠需要再查核。熱情是好的，但先確認方向是否穩固。'},en:{up:'Curious youthful energy arrives — new information, inspiration, or an exciting idea is knocking. Stay open to new things; that inspiration may be the seed of the next important project.',rev:'Impulse has exceeded judgment, or some information is not reliable enough and needs to be verified. Enthusiasm is good, but first confirm whether the direction is solid.'},ja:{up:'好奇心旺盛な若いエネルギーが到来——新しい情報、インスピレーション、またはワクワクするアイデアがノックしています。新しいことに開かれていてください；そのインスピレーションが次の重要なプロジェクトの種かもしれません。',rev:'衝動が判断を上回っているか、ある情報が十分に信頼できないため確認が必要です。熱意は良いですが、まず方向性が確固としているか確認して。'}},
+  {id:'wkn',nameCH:'權杖騎士',nameEN:'Knight of Wands',nameJA:'ワンドのナイト',sym:'🔥',num:'Knt',elem:'火',zh:{up:'全速前進！有一股強烈的衝勁和冒險精神在驅動你，適合大膽推進任何需要行動力的計畫。但記得，馬跑得太快有時也需要把韁繩抓穩。',rev:'衝勁變成了魯莽，速度超越了方向感。需要稍微減速，確認衝刺的目標是正確的，而不是只有速度感。'},en:{up:'Full speed ahead! Strong drive and adventurous spirit propel you — ideal for boldly pushing any plan that needs action. But remember: a galloping horse sometimes needs the reins held firm.',rev:'Drive has become recklessness; speed has outpaced sense of direction. Reduce speed slightly and confirm the sprint\'s target is correct, not just the feeling of going fast.'},ja:{up:'全速前進！強い推進力と冒険心があなたを駆り立てています——行動力が必要なあらゆる計画を大胆に推し進めるのに適しています。でも覚えておいて：疾走する馬は時に手綱を固く握る必要があります。',rev:'推進力が無謀になり、スピードが方向感覚を上回っています。少し減速して、スピード感だけでなく、スプリントの目標が正しいか確認してください。'}},
+  {id:'wq',nameCH:'權杖王后',nameEN:'Queen of Wands', nameJA:'ワンドのクイーン',sym:'🔥',num:'Qn', elem:'火',zh:{up:'充滿魅力與自信的創意領袖能量。你有能力用你的熱情和存在感感染周圍的人，適合展現領導力、主持創意企劃、或點燃某個集體的士氣。',rev:'熱情轉為控制欲，或者某種嫉妒或不安全感在悄悄消耗你的能量。提醒自己：真正的王后不需要靠壓制別人來維持自己的光芒。'},en:{up:'Charismatic, confident creative leader energy. You can infect those around you with your passion and presence — ideal for showing leadership, leading a creative project, or igniting a group\'s morale.',rev:'Passion has turned into a need to control, or some jealousy or insecurity is quietly consuming your energy. Remind yourself: a true queen does not need to suppress others to maintain her own radiance.'},ja:{up:'カリスマ的で自信に満ちた創造的なリーダーエネルギー。あなたの情熱と存在感で周囲の人々に影響を与えることができます——リーダーシップを示し、クリエイティブなプロジェクトを主導し、またはグループの士気に火をつけるのに適しています。',rev:'情熱がコントロール欲に変わっているか、何らかの嫉妬や不安があなたのエネルギーを静かに消耗させています。自分に言い聞かせて：本当のクイーンは自分の輝きを維持するために他人を抑圧する必要はありません。'}},
+  {id:'wkg',nameCH:'權杖國王',nameEN:'King of Wands',  nameJA:'ワンドのキング', sym:'🔥',num:'Kg', elem:'火',zh:{up:'成熟的火元素領袖：有願景、有魄力、能承擔風險也能整合資源。可以用一種強而有力的方式推進某個重要目標，你的判斷力值得信賴。',rev:'強勢過頭，或者某個你尊重的領導人物讓你感到壓迫。也可能是你自己在某個領域需要重新建立權威。'},en:{up:'A mature Fire element leader: visionary, bold, able to take risks and integrate resources. You can push an important goal forward in a powerful way; your judgment is trustworthy.',rev:'Dominance has gone too far, or a leader figure you respect is making you feel pressured. It may also be that you yourself need to re-establish authority in some domain.'},ja:{up:'成熟した火エレメントのリーダー：ビジョンがあり、大胆で、リスクを取り、リソースを統合できます。重要な目標を力強い方法で前進させることができます；あなたの判断は信頼できます。',rev:'支配が行き過ぎているか、尊敬するリーダー的な人物があなたを圧迫しています。また、ある領域であなた自身が権威を再確立する必要があるかもしれません。'}},
+
+  // CUPS (14)
+  {id:'c1',nameCH:'聖杯一',nameEN:'Ace of Cups',    nameJA:'カップのエース',sym:'🏺',num:'Ace',elem:'水',zh:{up:'情感能量的泉源湧現——這可能是愛情的開始、創作靈感的降臨，或一段關係進入更深的層次。心扉打開的感覺是真實的，讓它流動。',rev:'情感的流動受阻：可能是壓抑、自我保護太強，或者那股喜悅被過多的分析和顧慮沖淡了。試著放下一點控制，讓感受呼吸。'},en:{up:'The source of emotional energy wells up — this may be the beginning of love, creative inspiration descending, or a relationship entering a deeper level. The feeling of the heart opening is real; let it flow.',rev:'The flow of emotion is blocked: perhaps suppression, excessive self-protection, or joy has been diluted by too much analysis and concern. Try releasing a little control and letting feelings breathe.'},ja:{up:'感情エネルギーの源泉が湧き出ています——これは愛の始まり、創造的インスピレーションの降来、または関係がより深いレベルに入ることかもしれません。心が開く感覚は本物です；流れさせて。',rev:'感情の流れが阻まれています：抑圧、過度の自己保護、またはその喜びが多すぎる分析と心配で薄められているかもしれません。少しコントロールを手放して、感情が呼吸できるようにしてみて。'}},
+  {id:'c2',nameCH:'聖杯二',nameEN:'Two of Cups',    nameJA:'カップの2',    sym:'🏺',num:'2',  elem:'水',zh:{up:'靈魂連結的能量——無論是感情、友誼還是創意夥伴關係，某段雙向的深度連結正在被強化或即將發生。珍惜那份真實的呼應。',rev:'關係中出現了裂痕或不平衡，或者某段連結的能量已經單向流動太久了。是時候誠實地審視這段關係的狀態。'},en:{up:'Soul-connection energy — whether romantic, friendship, or creative partnership, some deep two-way connection is being strengthened or is about to happen. Cherish that genuine resonance.',rev:'A rift or imbalance has appeared in a relationship, or some connection\'s energy has been flowing one-way for too long. Time to honestly examine the state of this relationship.'},ja:{up:'魂の繋がりのエネルギー——恋愛、友情、またはクリエイティブなパートナーシップであれ、ある深い双方向の繋がりが強化されているか、まもなく起きようとしています。その本物の共鳴を大切に。',rev:'関係に亀裂や不均衡が現れているか、ある繋がりのエネルギーが長すぎる間一方向に流れています。この関係の状態を正直に検討する時です。'}},
+  {id:'c3',nameCH:'聖杯三',nameEN:'Three of Cups',  nameJA:'カップの3',    sym:'🏺',num:'3',  elem:'水',zh:{up:'共同的慶祝與友誼的喜悅！和你信任的人共享某個美好的時刻——無論是慶功、創作合作或純粹的相聚，這種連結本身就是一種療癒。',rev:'社群能量出現過度或不真誠的成分，或者你開始感受到某些「聚會」其實是一種消耗。選擇你真的想在場的聚會就好。'},en:{up:'Shared celebration and the joy of friendship! Share a beautiful moment with those you trust — whether celebrating success, creative collaboration, or simply gathering. This connection itself is a form of healing.',rev:'Community energy has an excessive or insincere component, or you are beginning to feel that some "gatherings" are actually draining. Just choose the gatherings you genuinely want to be present for.'},ja:{up:'共同のお祝いと友情の喜び！信頼できる人と美しい瞬間を共有してください——成功を祝うこと、クリエイティブなコラボレーション、または単に集まること。この繋がり自体が一種の癒やしです。',rev:'コミュニティのエネルギーに過度または不誠実な要素があるか、一部の「集まり」が実は消耗していると感じ始めています。本当に参加したい集まりだけを選んでください。'}},
+  {id:'c4',nameCH:'聖杯四',nameEN:'Four of Cups',   nameJA:'カップの4',    sym:'🏺',num:'4',  elem:'水',zh:{up:'有人遞來一個杯子，你卻閉著眼睛冥想——挑戰是：你是否忽略了某個正在等待你注意的機會？有時候倦怠讓我們對眼前的美好視而不見。',rev:'那種停滯感或冷漠開始消退，你重新燃起了對某件事的興趣。或者你開始理解，那段「看似什麼都沒發生」的時期，其實是有其必要的。'},en:{up:'Someone offers you a cup while you meditate with eyes closed — the challenge: are you ignoring an opportunity waiting for your attention? Sometimes weariness makes us blind to the good right in front of us.',rev:'That sense of stagnation or apathy is beginning to lift; you are reigniting interest in something. Or you are beginning to understand that the period when "nothing seemed to happen" was actually necessary.'},ja:{up:'誰かがカップを差し出しているのに、あなたは目を閉じて瞑想しています——課題：注意を待っている機会を無視していませんか？時には倦怠感が目の前の良いものを見えなくさせます。',rev:'その停滞感や無関心が消え始め、あなたは何かへの興味を再燃させています。または「何も起きていないように見えた」期間が実は必要だったと理解し始めています。'}},
+  {id:'c5',nameCH:'聖杯五',nameEN:'Five of Cups',   nameJA:'カップの5',    sym:'🏺',num:'5',  elem:'水',zh:{up:'三個杯子倒了，但身後還有兩個完整的——悲傷是真實的，但失去的不是全部。允許自己為某件事感到失望或遺憾，但也記得轉身看看那些依然存在的。',rev:'悲傷的處理進入了尾聲，或者你開始能夠從失落中找到意義。寬恕——對他人或對自己——的時機已經成熟。'},en:{up:'Three cups have spilled, but two whole ones remain behind — grief is real, but what was lost is not everything. Allow yourself to feel the disappointment or regret, but also remember to turn and see what still exists.',rev:'The processing of grief is nearing its end, or you are beginning to find meaning in loss. The time for forgiveness — of others or yourself — has matured.'},ja:{up:'3つのカップが倒れましたが、後ろにはまだ2つの完全なカップがあります——悲しみは本物ですが、失ったものがすべてではありません。失望や後悔を感じることを自分に許してください、しかしまだ存在するものを振り返ることも覚えて。',rev:'悲しみの処理が終わりに近づいているか、喪失から意義を見出し始めています。他者または自分自身への許しの時が熟しています。'}},
+  {id:'c6',nameCH:'聖杯六',nameEN:'Six of Cups',    nameJA:'カップの6',    sym:'🏺',num:'6',  elem:'水',zh:{up:'過去的溫柔以某種形式回來——童年的記憶、舊朋友、或一種熟悉的情感安全感。可以讓自己回到那個放鬆而簡單的狀態，不需要一直向前衝。',rev:'活在過去的美好裡讓你難以面對現在，或者某段「回不去」的關係需要你真正地道別，而不是一直緬懷。'},en:{up:'The tenderness of the past returns in some form — childhood memories, old friends, or a familiar emotional sense of safety. You can let yourself return to that relaxed and simple state; you don\'t always need to keep charging forward.',rev:'Living in the beauty of the past makes it hard to face the present, or a relationship you "can\'t go back to" needs you to genuinely say goodbye rather than constantly reminiscing.'},ja:{up:'過去の優しさが何らかの形で戻ってきています——幼少期の記憶、古い友人、または親しみある感情的な安全感。リラックスしたシンプルな状態に戻ることを自分に許してください；常に前に突進し続ける必要はありません。',rev:'過去の美しさの中に生きることが現在に向き合うことを難しくしているか、「戻れない」関係に対して常に懐かしんでいるのではなく、本当にさよならを言う必要があります。'}},
+  {id:'c7',nameCH:'聖杯七',nameEN:'Seven of Cups',  nameJA:'カップの7',    sym:'🏺',num:'7',  elem:'水',zh:{up:'七個杯子各自盛著誘人的幻象——選擇太多，你反而迷失了。課題是辨別：哪個渴望是真實的靈魂呼召，哪個只是逃避現實的幻夢？',rev:'幻覺正在消散，現實輪廓變得清晰。你開始能夠從那些誘惑中辨別出真正值得追求的事物，行動的時機快到了。'},en:{up:'Seven cups each hold enticing illusions — too many choices and you are lost. The task is discernment: which desire is a genuine soul calling, and which is only an escapist fantasy?',rev:'Illusions are dissolving; the contours of reality are becoming clear. You are beginning to distinguish what is truly worth pursuing from those temptations. The time for action is near.'},ja:{up:'7つのカップはそれぞれ魅惑的な幻想を持っています——選択肢が多すぎて迷子になっています。課題は識別です：どの欲求が本物の魂の呼びかけで、どれが現実逃避の幻夢ですか？',rev:'幻想が消え去り、現実の輪郭が明確になってきています。それらの誘惑の中から本当に追求する価値があるものを識別し始めています。行動の時が近づいています。'}},
+  {id:'c8',nameCH:'聖杯八',nameEN:'Eight of Cups',  nameJA:'カップの8',    sym:'🏺',num:'8',  elem:'水',zh:{up:'在黑夜中默默離開那疊杯子——這是一種深思熟慮後的放棄，而不是逃跑。某個你已付出許多的事物，也許需要你鼓起勇氣承認：它不再是你前進的方向了。',rev:'你正在考慮放棄，但時機或許還未到，或者那個「離去」的念頭其實來自一時的疲憊而非真正的完成。先分辨清楚。'},en:{up:'Quietly leaving a stack of cups in the night — this is a deliberate abandonment, not running away. Something you have invested much in may need you to gather the courage to acknowledge: it is no longer the direction for moving forward.',rev:'You are considering giving up, but the timing may not yet be right, or the impulse to "leave" actually comes from temporary exhaustion rather than genuine completion. First distinguish clearly.'},ja:{up:'夜中に静かにカップの積み重なりを去っていく——これは逃げるのではなく、熟考した後の放棄です。多く投資してきたものに対して、もはや前進の方向ではないと認める勇気を振り絞る必要があるかもしれません。',rev:'諦めることを考えていますが、まだタイミングが来ていないか、または「去る」という考えが本当の完成ではなく一時的な疲労から来ているかもしれません。まず明確に区別して。'}},
+  {id:'c9',nameCH:'聖杯九',nameEN:'Nine of Cups',   nameJA:'カップの9',    sym:'🏺',num:'9',  elem:'水',zh:{up:'「願望之牌」——那個你心底深處的願望，有能量正在流向它。這是一張豐盛與滿足的牌，提醒你允許自己擁有那些你真心渴望的東西，不需要提前懲罰自己。',rev:'表面的滿足感背後藏著空虛，或者你正在用物質或享樂填補某個情感需求。問問自己：那個真正的渴望是什麼？'},en:{up:'"The Wish Card" — that desire deep in your heart has energy flowing toward it. This is a card of abundance and satisfaction, reminding you to allow yourself to have what you truly desire. No need to pre-punish yourself.',rev:'Empty space hides behind surface satisfaction, or you are filling an emotional need with material things or pleasures. Ask yourself: what is the true desire?'},ja:{up:'「願いのカード」——あなたの心の奥深くにある願いに向かってエネルギーが流れています。これは豊かさと満足のカードで、本当に望むものを持つことを自分に許してください。事前に自分を罰する必要はありません。',rev:'表面的な満足感の後ろに空虚が隠れているか、物質的なものや喜びで感情的なニーズを満たしています。自分に問いかけて：本当の欲求は何ですか？'}},
+  {id:'c10',nameCH:'聖杯十',nameEN:'Ten of Cups',   nameJA:'カップの10',   sym:'🏺',num:'10', elem:'水',zh:{up:'彩虹下的一家人舉手歡呼——這是情感世界的圓滿。某段重要的關係或情感旅程走到了一個美好的里程碑，值得感恩並好好珍惜這份完整感。',rev:'那幅「圓滿」的圖像可能只是表象，內心深處有些不和諧的感受一直被壓著沒說。真正的家的感覺需要誠實來建立。'},en:{up:'A family raises their arms under a rainbow — the fullness of the emotional world. An important relationship or emotional journey has reached a beautiful milestone, deserving of gratitude and genuinely cherishing this sense of wholeness.',rev:'That image of "wholeness" may be only surface; some discordant feelings deep inside have been suppressed and left unsaid. True belonging needs honesty to build.'},ja:{up:'虹の下で家族が手を上げて歓声を上げています——感情世界の充足です。重要な関係や感情の旅が美しいマイルストーンを迎え、感謝し、この完全感を本当に大切にする価値があります。',rev:'その「充足」の画像は表面的なものかもしれません；心の深くにある不和な感情がずっと抑圧され、言われていません。本当の帰属の感覚は誠実さで構築される必要があります。'}},
+  {id:'cp',nameCH:'聖杯侍者',nameEN:'Page of Cups',  nameJA:'カップのペイジ', sym:'🏺',num:'Page',elem:'水',zh:{up:'一個溫柔的情感訊息到來——可能是直覺的閃現、一個觸動你的創作靈感，或者某段關係傳來的溫暖信號。讓感受先於邏輯說話。',rev:'情感表達受阻，或者某人傳來的訊息需要你更謹慎地解讀，因為現實可能和表面不同。'},en:{up:'A gentle emotional message arrives — perhaps an intuitive flash, a creative inspiration that moves you, or a warm signal from some relationship. Let feeling speak before logic.',rev:'Emotional expression is blocked, or someone\'s message needs more careful interpretation because reality may differ from the surface.'},ja:{up:'優しい感情的なメッセージが届きます——直感のひらめき、あなたを動かすクリエイティブなインスピレーション、またはある関係からの温かいシグナルかもしれません。論理より先に感情が語れるようにして。',rev:'感情の表現が阻まれているか、現実が表面と異なる可能性があるため、誰かのメッセージをより慎重に解釈する必要があります。'}},
+  {id:'ckn',nameCH:'聖杯騎士',nameEN:'Knight of Cups',nameJA:'カップのナイト',sym:'🏺',num:'Knt',elem:'水',zh:{up:'浪漫的追求者或創意的使者到來！有某種充滿詩意的能量推動你去追求你在乎的事——用心而行，而不只是用腦計算。',rev:'情感過於理想化，或者追求的方向迷失在太多的幻想裡。記得偶爾把腳踩回地面，確認現實。'},en:{up:'A romantic pursuer or creative messenger arrives! Some poetic energy is propelling you to pursue what you care about — act from the heart, not just mental calculation.',rev:'Emotion is over-idealized, or the direction of pursuit is lost in too much fantasy. Remember occasionally to plant your feet back on the ground and verify reality.'},ja:{up:'ロマンチックな追求者またはクリエイティブな使者が到来！何か詩的なエネルギーがあなたを大切なことの追求へと駆り立てています——頭だけで計算するのではなく、心から行動して。',rev:'感情が過度に理想化されているか、追求の方向が幻想に迷い込んでいます。時々足を地面に戻して、現実を確認することを覚えて。'}},
+  {id:'cq',nameCH:'聖杯王后',nameEN:'Queen of Cups', nameJA:'カップのクイーン',sym:'🏺',num:'Qn', elem:'水',zh:{up:'深度的情感智慧與同理心。你有能力用直覺理解他人，也適合滋養自己的內在世界。讓創作、感受、與自我照顧成為關鍵詞。',rev:'情感智慧被情緒化取代，或者過度吸收他人的感受讓你失去了自己的中心。先顧好自己的杯子，才能給予他人。'},en:{up:'Deep emotional wisdom and empathy. You can understand others intuitively and are well-suited to nourish your inner world. Let creativity, feeling, and self-care be the keywords.',rev:'Emotional wisdom has been replaced by emotionality, or over-absorbing others\' feelings has caused you to lose your own center. First tend to your own cup, then give to others.'},ja:{up:'深い感情的知恵と共感。あなたは直感的に他者を理解でき、内なる世界を滋養するのに適しています。創造性、感じること、自己ケアをキーワードにして。',rev:'感情的知恵が感情的であることに取って代わられているか、他者の感情を吸収しすぎて自分の中心を失っています。まず自分のカップを大切にしてから、他者に与えて。'}},
+  {id:'ckg',nameCH:'聖杯國王',nameEN:'King of Cups',  nameJA:'カップのキング', sym:'🏺',num:'Kg', elem:'水',zh:{up:'情感成熟的領導者：能在波濤中保持穩定，同時以同理心引導他人。在人際或情感的議題上，你的判斷力是穩定而值得信任的。',rev:'情感壓抑到表面風平浪靜，但底下其實暗流洶湧。或者某個你信任的人在情感上並沒有那麼可靠，需要更謹慎地觀察。'},en:{up:'An emotionally mature leader: able to stay stable in turbulent waters while guiding others with empathy. In interpersonal or emotional matters, your judgment is steady and trustworthy.',rev:'Emotions suppressed to give a calm surface, while turbulent undercurrents actually run beneath. Or someone you trust is not as emotionally reliable as they seem; more careful observation is needed.'},ja:{up:'感情的に成熟したリーダー：荒波の中でも安定を保ちながら共感で他者を導くことができます。対人関係や感情的な問題において、あなたの判断は安定していて信頼できます。',rev:'感情が抑圧されて表面は穏やかに見えますが、実は内部は激流が流れています。または信頼している人が感情的にそれほど信頼できなく、より注意深い観察が必要です。'}},
+
+  // SWORDS (14)
+  {id:'s1',nameCH:'寶劍一',nameEN:'Ace of Swords',  nameJA:'ソードのエース',sym:'🗡️',num:'Ace',elem:'風',zh:{up:'一把劍破雲而出——真相、清晰與突破的能量。某件事的真實面貌將變得清晰，或者一個決定需要以乾淨、直接的方式做出。不要再繞彎子了。',rev:'切割力失準，真相被扭曲或訊息混亂。在做重要決定之前，先確認你掌握的資訊是否完整且客觀。'},en:{up:'A sword breaks through clouds — energy of truth, clarity, and breakthrough. The true face of something will become clear, or a decision needs to be made cleanly and directly. Stop going around in circles.',rev:'Cutting power is misaimed; truth is distorted or information is confused. Before making important decisions, first confirm whether the information you hold is complete and objective.'},ja:{up:'剣が雲を突き破ります——真実、明晰さ、突破のエネルギー。何かの真の姿が明らかになるか、決断を清潔かつ直接的に行う必要があります。遠回りするのをやめて。',rev:'切断力が外れているか、真実が歪曲されているか、情報が混乱しています。重要な決断をする前に、まず持っている情報が完全で客観的かどうか確認して。'}},
+  {id:'s2',nameCH:'寶劍二',nameEN:'Two of Swords',  nameJA:'ソードの2',    sym:'🗡️',num:'2',  elem:'風',zh:{up:'蒙眼的女子交叉持劍——在做決定之前你刻意不看，或者你正卡在兩個選項之間動彈不得。需要摘下那塊眼布，面對你一直在迴避的那個真相。',rev:'那個僵局終於開始鬆動，或者某個原本看不清楚的局面逐漸露出真相。現在是重新評估選擇的好時機。'},en:{up:'A blindfolded woman holds swords crossed — you are deliberately not looking before making a decision, or you are stuck between two options and cannot move. Time to remove the blindfold and face the truth you have been avoiding.',rev:'The deadlock is finally beginning to loosen, or a situation that was unclear is gradually revealing the truth. Now is a good time to reassess your choices.'},ja:{up:'目隠しをした女性が交差した剣を持っています——決断をする前に意図的に見ないようにしているか、2つの選択肢の間で動けなくなっています。目隠しを外して、ずっと避けてきた真実に向き合う時です。',rev:'その行き詰まりがついに緩み始めているか、見えなかった状況が徐々に真実を現しています。今は選択肢を再評価する良い時です。'}},
+  {id:'s3',nameCH:'寶劍三',nameEN:'Three of Swords',nameJA:'ソードの3',    sym:'🗡️',num:'3',  elem:'風',zh:{up:'三把劍刺穿心臟——傷痛是真實的，請允許自己哀悼。可能面對一段關係的裂痕、一個失望的消息或某種背叛的感受。讓自己真正感受，才能真正療癒。',rev:'傷口開始癒合，或者某個舊的傷痛需要被重新審視，因為它的影響仍然在你的決策中留下陰影。'},en:{up:'Three swords pierce the heart — the pain is real; allow yourself to grieve. You may face a rift in a relationship, disappointing news, or a feeling of betrayal. Truly feeling it is what allows true healing.',rev:'The wound is beginning to heal, or an old pain needs to be reexamined because its influence is still casting a shadow over your decisions.'},ja:{up:'3本の剣が心を貫いています——痛みは本物です；悲しむことを自分に許してください。関係の亀裂、失望のニュース、または裏切りの感覚に直面しているかもしれません。本当に感じることが本当の癒やしを可能にします。',rev:'傷が癒え始めているか、古い傷がまだ決断に影を落としているため、再検討する必要があります。'}},
+  {id:'s4',nameCH:'寶劍四',nameEN:'Four of Swords', nameJA:'ソードの4',    sym:'🗡️',num:'4',  elem:'風',zh:{up:'騎士橫躺在石棺上休息——這是一個主動選擇的暫停，是為了恢復而非放棄。你的身心需要真正的靜息，而不是只是換一個焦慮的形式繼續耗能。',rev:'休息時間結束，重新行動的時機到了。或者，你一直在「休息」卻沒有真正充電，是時候釐清那個消耗你能量的真正原因。'},en:{up:'A knight rests lying on a stone tomb — this is an actively chosen pause, for restoration not abandonment. Your body and mind need genuine rest, not just switching to another form of anxiety and continuing to drain.',rev:'The rest period is ending; the time to re-engage with action has arrived. Or you have been "resting" without truly recharging — time to clarify what is actually draining your energy.'},ja:{up:'騎士が石の棺の上に横たわって休んでいます——これは放棄ではなく、回復のために積極的に選んだ一時停止です。あなたの体と心は本当の休息が必要です、別の形の不安に切り替えてエネルギーを消耗し続けるのではなく。',rev:'休息期間が終わり、行動を再開する時が来ました。または「休んで」いるのに本当に充電できていない——実際にエネルギーを消耗しているものを明確にする時です。'}},
+  {id:'s5',nameCH:'寶劍五',nameEN:'Five of Swords', nameJA:'ソードの5',    sym:'🗡️',num:'5',  elem:'風',zh:{up:'贏了戰爭，卻失去了人心——要小心那種以「勝利」之名行霸道之實的衝動。即便你是對的，手段和方式也同樣重要。',rev:'衝突的餘波尚未散去，或者你正在從一場讓兩邊都受傷的角力中學習某個必要的教訓。也可能代表選擇和解而非繼續對峙。'},en:{up:'Winning the battle but losing people\'s hearts — watch for the impulse to act tyrannically under the banner of "victory." Even when you are right, means and manner matter equally.',rev:'The aftermath of conflict has not yet dissipated, or you are learning a necessary lesson from a struggle that hurt both sides. It may also represent choosing reconciliation rather than continued confrontation.'},ja:{up:'戦に勝ったが人心を失った——「勝利」の名の下に横暴に行動する衝動に気をつけて。あなたが正しくても、手段と方法も同様に重要です。',rev:'衝突の余波がまだ消えていないか、両者を傷つけた争いから必要な教訓を学んでいます。対立を続けるのではなく和解を選ぶことを表しているかもしれません。'}},
+  {id:'s6',nameCH:'寶劍六',nameEN:'Six of Swords',  nameJA:'ソードの6',    sym:'🗡️',num:'6',  elem:'風',zh:{up:'小船渡向更平靜的水域——這是從混亂或困境中過渡到比較安穩狀態的時刻。這個轉換也許不是戲劇性的，但它是真實的，繼續往前走。',rev:'過渡期延長了，或者你不願離開那艘已停靠的船。或許某種對穩定的恐懼在阻止你真正展開那個新的開始。'},en:{up:'A small boat moves toward calmer waters — this is a moment of transition from turmoil or difficulty toward a more stable state. This shift may not be dramatic, but it is real. Keep moving forward.',rev:'The transition period has extended, or you are reluctant to leave the docked boat. Perhaps some fear of stability is preventing you from truly embarking on that new beginning.'},ja:{up:'小舟が穏やかな水域に向かっています——混乱や困難からより安定した状態への移行の瞬間です。この転換は劇的ではないかもしれませんが、本物です。前に進み続けて。',rev:'移行期間が延長されているか、停泊した船を離れたくありません。安定への恐れがその新しい始まりを本当に出発することを妨げているかもしれません。'}},
+  {id:'s7',nameCH:'寶劍七',nameEN:'Seven of Swords',nameJA:'ソードの7',    sym:'🗡️',num:'7',  elem:'風',zh:{up:'一個人悄悄帶走劍——可能涉及策略性的行動、需要謹慎保密的計畫，或者在某個不利的局面下需要聰明地迂迴而行。但留意邊界。',rev:'欺騙被揭穿，或者你自己的某種逃避策略已經不再有效。也可能是時候停止單打獨鬥，讓自己接受支援了。'},en:{up:'One person quietly carries away swords — this may involve strategic action, plans requiring careful confidentiality, or needing to navigate cleverly in an unfavorable situation. But watch the boundaries.',rev:'A deception is exposed, or some avoidance strategy of your own is no longer effective. It may also be time to stop going it alone and allow yourself to receive support.'},ja:{up:'一人が静かに剣を持ち去っています——戦略的な行動、慎重な秘密保持が必要な計画、または不利な状況で巧みに迂回することが必要かもしれません。ただし境界線に注意してください。',rev:'欺きが暴かれているか、自分自身の回避戦略がもはや効果がありません。一人で戦い続けるのをやめて、サポートを受け入れる時かもしれません。'}},
+  {id:'s8',nameCH:'寶劍八',nameEN:'Eight of Swords',nameJA:'ソードの8',    sym:'🗡️',num:'8',  elem:'風',zh:{up:'被蒙眼、被綁縛，周圍插滿劍——但腳下其實是自由的。困住你的，大多是你自己的思維框架，而非真正的外在限制。你比自己以為的更有選擇空間。',rev:'那些捆綁你的思維開始鬆動，你逐漸看清楚哪些「不可能」是自己強加的假設。自由近了，需要你主動邁出那一步。'},en:{up:'Blindfolded and bound, surrounded by swords — but the ground beneath your feet is actually free. What traps you is mostly your own mental framework, not real external constraints. You have more room for choice than you think.',rev:'Those mental bindings are beginning to loosen; you are gradually seeing which "impossibilities" are self-imposed assumptions. Freedom is near — it requires you to actively take that step.'},ja:{up:'目隠しされて縛られ、周囲に剣が刺さっています——しかし実際には足元は自由です。あなたを閉じ込めているのはほとんど自分の思考の枠組みであり、本当の外部の制限ではありません。あなたは思っているよりも選択の余地があります。',rev:'その思考の束縛が緩み始め、どの「不可能」が自分に課した仮定かを徐々に明確に見ています。自由は近い——積極的にその一歩を踏み出すことが必要です。'}},
+  {id:'s9',nameCH:'寶劍九',nameEN:'Nine of Swords', nameJA:'ソードの9',    sym:'🗡️',num:'9',  elem:'風',zh:{up:'夜半驚醒，手捂臉龐——焦慮在深夜放大了一切。那些讓你輾轉難眠的擔憂，需要在清醒時好好審視：它們是真實的威脅，還是被恐懼放大的影子？',rev:'焦慮的高峰正在消退，或者你開始學習與那些憂慮共處而不是被它們淹沒。找到一個可以讓心安靜下來的錨點很重要。'},en:{up:'Waking at midnight, face covered by hands — anxiety amplifies everything in the night. The worries keeping you sleepless need to be examined while awake: are they real threats, or shadows magnified by fear?',rev:'The peak of anxiety is receding, or you are beginning to learn to coexist with those worries rather than be overwhelmed by them. Finding an anchor that can quiet the mind is important.'},ja:{up:'夜中に目が覚め、顔を手で覆っています——不安が夜中にすべてを増幅させます。あなたを眠れなくさせている心配事は、目覚めている時にきちんと検討する必要があります：それらは本当の脅威ですか、それとも恐れによって拡大された影ですか？',rev:'不安のピークが引き始めているか、それらの心配事に圧倒されるのではなく共存することを学び始めています。心を落ち着かせることができるアンカーを見つけることが重要です。'}},
+  {id:'s10',nameCH:'寶劍十',nameEN:'Ten of Swords',  nameJA:'ソードの10',   sym:'🗡️',num:'10', elem:'風',zh:{up:'倒下的身影，但黎明就在地平線——這是某個痛苦、困境或舊身份的最終結束。允許它完全地結束，不要試圖讓一個已死的事物繼續喘息，黎明在等著你。',rev:'最壞的部分已經過去，或者你已有能力從這次倒下中找到重新站起的力量。復原是緩慢的，但它是真實的。'},en:{up:'A fallen figure, but dawn is on the horizon — this is the final ending of some pain, difficulty, or old identity. Allow it to end completely; do not try to keep a dead thing breathing. Dawn is waiting for you.',rev:'The worst part has passed, or you have found the strength to rise again from this fall. Recovery is slow, but it is real.'},ja:{up:'倒れた人物ですが、地平線に夜明けがあります——ある苦しみ、困難、または古いアイデンティティの最終的な終わりです。完全に終わることを許してください；死んだものを呼吸し続けさせないで。夜明けがあなたを待っています。',rev:'最悪の部分は過ぎ去っているか、この転倒から立ち上がる力を見つけています。回復は遅いですが、それは本物です。'}},
+  {id:'sp',nameCH:'寶劍侍者',nameEN:'Page of Swords', nameJA:'ソードのペイジ', sym:'🗡️',num:'Page',elem:'風',zh:{up:'警覺而好奇的觀察者——保持機敏，留意周圍的訊息與動靜。有什麼重要的事正在發生，但還未完全浮出水面，保持觀察力。',rev:'過度的警覺變成了偏執，或者某個訊息被斷章取義。在做出判斷之前，先確認你掌握的是完整的圖像。'},en:{up:'Alert and curious observer — stay sharp and watch the information and movement around you. Something important is happening but has not yet fully surfaced; maintain your capacity to observe.',rev:'Excessive alertness has become paranoia, or some information has been taken out of context. Before making a judgment, first confirm that you have the complete picture.'},ja:{up:'警戒心があり好奇心旺盛な観察者——鋭敏に保ち、周囲の情報と動きに注意を払って。何か重要なことが起きていますが、まだ完全に浮かび上がっていません；観察力を維持して。',rev:'過度の警戒が偏執になっているか、ある情報が文脈から切り離されています。判断を下す前に、完全な全体像を把握しているか確認して。'}},
+  {id:'skn',nameCH:'寶劍騎士',nameEN:'Knight of Swords',nameJA:'ソードのナイト',sym:'🗡️',num:'Knt',elem:'風',zh:{up:'全速衝鋒的行動力——有某件事需要快速、直接、毫不猶豫地推進。但也要注意：速度太快有時會讓你忽略了沿途重要的細節或他人的感受。',rev:'衝勁碰壁，或者一個原本急迫的計畫因為某些阻礙需要暫緩。強行衝破不是此時的答案，繞路或等待也許更明智。'},en:{up:'Full-charge action energy — something needs to be pushed forward quickly, directly, without hesitation. But note: moving too fast sometimes causes you to miss important details along the way or others\' feelings.',rev:'Drive hits a wall, or an originally urgent plan needs to be put on hold due to obstacles. Forcing a breakthrough is not the answer right now; taking an alternate route or waiting may be wiser.'},ja:{up:'全速突撃の行動力——何かを素早く、直接的に、ためらいなく推し進める必要があります。しかし注意して：速すぎると途中の重要な詳細や他者の感情を見逃すことがあります。',rev:'勢いが壁にぶつかっているか、元々緊急だった計画が障害によって保留にする必要があります。今は力ずくで突破することが答えではありません；迂回するか待つことがより賢明かもしれません。'}},
+  {id:'sq',nameCH:'寶劍王后',nameEN:'Queen of Swords',nameJA:'ソードのクイーン',sym:'🗡️',num:'Qn', elem:'風',zh:{up:'清醒而銳利的心智——她見過很多、受過傷，卻以此換來了精準的判斷力。你有能力切穿那些表面的混亂，看清事情的本質。直接說出你看到的真相。',rev:'批判性思維變成了冷漠或毒舌，或者某種苦澀讓你的判斷帶上了偏見。提醒自己：銳利是工具，不是武器。'},en:{up:'Clear, sharp mind — she has seen much and been hurt, but exchanged it for precise judgment. You have the ability to cut through surface confusion and see the essence of things. Speak the truth you see directly.',rev:'Critical thinking has become coldness or venom, or some bitterness has colored your judgment with bias. Remind yourself: sharpness is a tool, not a weapon.'},ja:{up:'清醒で鋭い知性——多くを見て傷ついてきましたが、それと引き換えに精密な判断力を得ました。表面的な混乱を切り抜けて、物事の本質を見る能力があります。あなたが見た真実を直接語って。',rev:'批判的思考が冷淡さや毒舌になっているか、ある苦さがあなたの判断に偏見を加えています。自分に言い聞かせて：鋭さは道具であり、武器ではありません。'}},
+  {id:'skg',nameCH:'寶劍國王',nameEN:'King of Swords', nameJA:'ソードのキング', sym:'🗡️',num:'Kg', elem:'風',zh:{up:'理性、公正、有原則的權威——可以用高度客觀的視角來處理某個複雜的局面，你的邏輯分析能力是最可靠的資產。',rev:'冷靜過頭變成了情感切割，或者某個人正在以「理性」之名進行不公平的操控。留意那些聽起來無懈可擊卻感覺哪裡不對的說法。'},en:{up:'Rational, fair, principled authority — handle some complex situation with a highly objective perspective; your logical analytical ability is your most reliable asset.',rev:'Calm has gone too far and become emotional severing, or someone is engaging in unfair manipulation under the banner of "rationality." Watch for arguments that sound airtight but feel somehow wrong.'},ja:{up:'合理的、公正、原則的な権威——高度に客観的な視点で複雑な状況を処理できます；あなたの論理的分析能力は最も信頼できる資産です。',rev:'冷静さが行き過ぎて感情的な切断になっているか、誰かが「合理性」の名の下に不公平な操作をしています。隙がないように聞こえるがどこかおかしいと感じる主張に注意して。'}},
+
+  // PENTACLES (14)
+  {id:'p1',nameCH:'金幣一',nameEN:'Ace of Pentacles',nameJA:'コインのエース',sym:'🌿',num:'Ace',elem:'土',zh:{up:'一枚金幣從天而降，穩穩落在手中——物質機遇的新起點。可能出現一個與工作、財務或實際資源相關的新機會，值得認真對待並落實行動。',rev:'那個機會的條件還不夠成熟，或者你在抓取它之前需要先打好地基。不要因為急於求成而跳過必要的準備。'},en:{up:'A gold coin descends from above and settles firmly in the hand — the new starting point of a material opportunity. A new opportunity related to work, finances, or practical resources may appear, worth taking seriously and putting into action.',rev:'The conditions for that opportunity are not yet mature, or you need to lay the groundwork before grabbing it. Do not skip necessary preparation in your eagerness for quick results.'},ja:{up:'金貨が天から降り、しっかりと手の中に落ち着いています——物質的な機会の新しい出発点。仕事、財務、または実際のリソースに関連する新しい機会が現れるかもしれません、真剣に受け止めて行動に移す価値があります。',rev:'その機会の条件はまだ成熟していないか、それを掴む前に基盤を築く必要があります。結果を急ぐあまり必要な準備を省かないで。'}},
+  {id:'p2',nameCH:'金幣二',nameEN:'Two of Pentacles',nameJA:'コインの2',    sym:'🌿',num:'2',  elem:'土',zh:{up:'雜耍者在海浪間維持平衡——多任務並行、在不確定性中保持靈活。可能需要同時處理幾件事，保持彈性，允許事情在流動中找到它的平衡點。',rev:'多頭並進讓你失去重心，或者某件事的平衡已到了需要你明確選擇的時刻——不能再兩邊都抓著了。'},en:{up:'A juggler maintains balance amid waves — multitasking, staying flexible in uncertainty. You may need to handle several things simultaneously; stay elastic and let things find their balance point within the flow.',rev:'Parallel tracks have caused you to lose your center, or some balance has reached the point where a clear choice is needed — you cannot keep holding both sides any longer.'},ja:{up:'ジャグラーが波の間でバランスを保っています——マルチタスク、不確実性の中での柔軟性。複数のことを同時に処理する必要があるかもしれません；弾力性を維持して、物事が流れの中でバランスを見つけるのを許してください。',rev:'並行して進んでいる複数のことがあなたの中心を失わせているか、明確な選択が必要な時点にバランスが達しています——両方を掴み続けることはできません。'}},
+  {id:'p3',nameCH:'金幣三',nameEN:'Three of Pentacles',nameJA:'コインの3',  sym:'🌿',num:'3',  elem:'土',zh:{up:'工匠在教堂裡呈示他的技藝——有機會展示你的專業能力，或者某個合作項目需要每個人把自己的技能貢獻出來。認真對待你的工作本身就是一種儀式。',rev:'技能的整合出現了問題，可能是溝通不暢或合作出現摩擦。先釐清各自的角色與期待，才能讓協作順暢。'},en:{up:'A craftsman presents his artistry in a cathedral — an opportunity to show your professional capability, or a collaborative project requires everyone to contribute their skills. Taking your work seriously is itself a form of ritual.',rev:'Skill integration has encountered problems — perhaps communication is not smooth or collaboration has friction. First clarify respective roles and expectations to allow collaboration to proceed smoothly.'},ja:{up:'職人が大聖堂で自分の技を披露しています——専門的な能力を示す機会があるか、協力プロジェクトがそれぞれのスキルの貢献を必要としています。自分の仕事を真剣に受け止めること自体が一種の儀式です。',rev:'スキルの統合に問題が発生しています——コミュニケーションが円滑でないか、協力に摩擦があります。まずそれぞれの役割と期待を明確にして、コラボレーションが円滑に進むようにしてください。'}},
+  {id:'p4',nameCH:'金幣四',nameEN:'Four of Pentacles',nameJA:'コインの4',   sym:'🌿',num:'4',  elem:'土',zh:{up:'緊抱著金幣的人——安全感是真實的需求，但需要審視自己是否因為害怕失去而握得太緊，以至於新的流動和機會進不來。',rev:'那個對物質或控制的執著開始鬆動，或者你終於願意讓某些資源或關係以更自然的方式流動。'},en:{up:'A person clutches coins tightly — security is a real need, but examine whether fear of loss has caused gripping so tight that new flow and opportunities cannot enter.',rev:'That attachment to material things or control is beginning to loosen, or you are finally willing to let some resources or relationships flow in more natural ways.'},ja:{up:'人が金貨をしっかりと抱えています——安全の感覚は本当の必要ですが、失う恐れで強く握りすぎて新しい流れと機会が入れなくなっていないか検討してください。',rev:'物質やコントロールへの執着が緩み始めているか、ついにある資源や関係をより自然な方法で流れるのを許す気になっています。'}},
+  {id:'p5',nameCH:'金幣五',nameEN:'Five of Pentacles',nameJA:'コインの5',   sym:'🌿',num:'5',  elem:'土',zh:{up:'在雪地裡步履維艱，但教堂的窗光就在旁邊——可能感受到某種匱乏或被排除在外，但那個「援助」其實離你比你以為的近。抬頭看看。',rev:'最困難的時期終於過去，物質或情感上的支撐開始回來。也可能是你開始學習向外求援而非獨自苦撐。'},en:{up:'Struggling through snow, but a church window\'s light is right beside you — you may feel some sense of lack or exclusion, but the "help" is actually closer than you think. Look up.',rev:'The most difficult period has finally passed; material or emotional support is beginning to return. It may also be that you are learning to seek help from others rather than struggling alone.'},ja:{up:'雪の中を苦しんで歩いていますが、教会の窓の光がすぐそばにあります——ある種の欠乏感や排除されている感覚を感じているかもしれませんが、「助け」は思っているより実際に近いです。見上げてみて。',rev:'最も困難な時期がついに過ぎ去り、物質的または感情的なサポートが戻り始めています。また、一人で苦しむのではなく外に助けを求めることを学んでいるかもしれません。'}},
+  {id:'p6',nameCH:'金幣六',nameEN:'Six of Pentacles', nameJA:'コインの6',   sym:'🌿',num:'6',  elem:'土',zh:{up:'給予與接受的平衡——在資源的流動上（金錢、時間、能量、知識）有機會體驗真實的分享。無論是給出還是接受，都值得有意識地進行。',rev:'給予失衡，可能是給得太多或有附帶條件的付出，或者你一直在接受卻難以回饋。重新審視那個能量交換的比例。'},en:{up:'The balance of giving and receiving — in the flow of resources (money, time, energy, knowledge), an opportunity to experience genuine sharing. Whether giving or receiving, both are worth doing consciously.',rev:'Giving is imbalanced — perhaps giving too much or with strings attached, or you have been receiving but find it hard to give back. Reassess the proportion of that energy exchange.'},ja:{up:'与えることと受け取ることのバランス——リソースの流れ（お金、時間、エネルギー、知識）において、本物の共有を体験する機会。与えることも受け取ることも、意識的に行う価値があります。',rev:'与えることが不均衡です——与えすぎているか、条件付きの付与、またはずっと受け取っているのに返すことが難しいです。そのエネルギー交換の比率を再検討してください。'}},
+  {id:'p7',nameCH:'金幣七',nameEN:'Seven of Pentacles',nameJA:'コインの7',  sym:'🌿',num:'7',  elem:'土',zh:{up:'農夫靠著鋤頭看著田地思考——這是暫停、評估、思考長遠策略的時機。你的努力已有了初步的成果，但現在需要判斷：繼續投入還是調整方向？',rev:'長期投入讓你感到疲憊卻不見回報，或者你一直在等待卻忘了自己也需要主動推進。重新評估那個長遠目標是否依然值得。'},en:{up:'A farmer leans on a hoe looking at the field in thought — a time to pause, evaluate, think about long-range strategy. Your efforts have produced initial results, but now judgment is needed: continue investing or adjust direction?',rev:'Long-term commitment leaves you exhausted without seeing returns, or you have been waiting while forgetting that you also need to actively push forward. Reassess whether that long-range goal is still worth it.'},ja:{up:'農夫が鍬に寄りかかって畑を見ながら考えています——一時停止し、評価し、長期的な戦略を考える時です。あなたの努力は初期の成果をもたらしましたが、今は判断が必要：投資を続けるか方向を調整するか？',rev:'長期的な投資で疲弊しているのにリターンが見えないか、待ちながら自分も積極的に推し進める必要があることを忘れています。その長期的な目標がまだ価値があるか再評価して。'}},
+  {id:'p8',nameCH:'金幣八',nameEN:'Eight of Pentacles',nameJA:'コインの8',  sym:'🌿',num:'8',  elem:'土',zh:{up:'工匠專注地雕刻他的作品——這是精進技能、埋頭工作的絕佳時機。不需要外部的認可，把注意力放在把手邊的事做得更好、更精準。',rev:'重複性工作變成了無聊的循環，或者你正在追求技術的完美以逃避更重要的決定。那份完美主義背後是什麼？'},en:{up:'A craftsman focuses intently on carving his work — an excellent time to refine skills and immerse yourself in work. No need for external recognition; put attention on doing the task at hand better and more precisely.',rev:'Repetitive work has become a boring cycle, or you are pursuing technical perfection to avoid more important decisions. What is behind that perfectionism?'},ja:{up:'職人が作品の彫刻に集中しています——スキルを磨き、仕事に没頭する絶好の時です。外部の認識は必要ありません；手元の仕事をより良く、より正確に行うことに注意を向けてください。',rev:'繰り返しの仕事が退屈なサイクルになっているか、より重要な決断を避けるために技術の完璧さを追求しています。その完璧主義の背後にあるものは何ですか？'}},
+  {id:'p9',nameCH:'金幣九',nameEN:'Nine of Pentacles',nameJA:'コインの9',   sym:'🌿',num:'9',  elem:'土',zh:{up:'優雅的獨立——通過自己的努力，你建立了一個可以讓自己自在棲居的生活。享受你已建立的成果，你的自律與努力值得一個真實的「好棒你」。',rev:'表面的豐盛下掩蓋著某種孤獨或缺失，或者那份「成功」是用你沒有意識到的代價換來的。那個代價你願意繼續付嗎？'},en:{up:'Graceful independence — through your own efforts, you have built a life in which you can be comfortably at home. Enjoy the results you have built; your self-discipline and efforts deserve a genuine "well done."',rev:'Loneliness or lack hides beneath surface abundance, or that "success" was achieved at a price you have not fully realized. Are you willing to keep paying that price?'},ja:{up:'優雅な独立——自分の努力を通じて、快適に住める生活を築いてきました。構築した成果を楽しんでください；あなたの自律と努力は本物の「よくやった」に値します。',rev:'表面的な豊かさの下に孤独や欠如が隠れているか、その「成功」はあなたが気づいていない代償で得られたものです。その代償を払い続けることを厭わないですか？'}},
+  {id:'p10',nameCH:'金幣十',nameEN:'Ten of Pentacles', nameJA:'コインの10',  sym:'🌿',num:'10', elem:'土',zh:{up:'家族與世代傳承的能量——和「遺產」、長期計畫、品牌資產或任何跨越時間的建設相關的事物值得關注。為長遠而行動。',rev:'表面豐盛的背後有更深層的課題需要面對，或者那個「穩定」的結構其實正在悄悄鬆動，需要重新審視它的基礎。'},en:{up:'The energy of family and generational inheritance — matters related to "legacy," long-term plans, brand assets, or any building that spans time deserve attention. Act for the long term.',rev:'Deeper issues need to be faced behind the surface abundance, or that "stable" structure is quietly loosening — time to reexamine its foundations.'},ja:{up:'家族と世代的な継承のエネルギー——「遺産」、長期計画、ブランド資産、または時間を越えた建設に関連することに注目する価値があります。長期的に行動して。',rev:'表面的な豊かさの背後により深い問題に向き合う必要があるか、その「安定した」構造が静かに緩んでいて、基盤を再検討する必要があります。'}},
+  {id:'pp',nameCH:'金幣侍者',nameEN:'Page of Pentacles',nameJA:'コインのペイジ',sym:'🌿',num:'Page',elem:'土',zh:{up:'勤奮好學的新能量——適合學習新技能、踏實打基礎，或者用新鮮的眼光重新審視某個你熟悉的領域。細節與實踐是你的朋友。',rev:'學習動力下降，或者某個計畫的執行出現了拖延。找回那個對「踏實進步」的基本信心，而不需要每一步都有大成果才算數。'},en:{up:'Diligent and studious new energy — suitable for learning new skills, laying a solid foundation, or reexamining a familiar domain with fresh eyes. Detail and practice are your friends.',rev:'Learning motivation has declined, or the execution of some plan has stalled. Recover that basic confidence in "steady progress" — not every step needs to produce big results to count.'},ja:{up:'勤勉で向学心のある新しいエネルギー——新しいスキルを学ぶ、しっかりした基盤を築く、または親しみある領域を新鮮な目で再検討するのに適しています。詳細と実践はあなたの友達です。',rev:'学習意欲が低下しているか、ある計画の実行が遅延しています。「着実な進歩」への基本的な自信を取り戻してください——すべての步が大きな成果を出す必要はありません。'}},
+  {id:'pkn',nameCH:'金幣騎士',nameEN:'Knight of Pentacles',nameJA:'コインのナイト',sym:'🌿',num:'Knt',elem:'土',zh:{up:'緩慢但穩定地前進——適合以有紀律、有步驟的方式推進長期計畫。不求速度，但求穩固。那些看起來不起眼的日常堅持，正在累積成真正的基石。',rev:'固執變成了僵化，或者過分謹慎讓你錯過了應該把握的時機。偶爾允許自己在確定性不足的情況下也邁出一步。'},en:{up:'Moving slowly but steadily — suited to advancing long-term plans with discipline and step-by-step process. Not seeking speed but solidity. Those unspectacular daily consistencies are accumulating into genuine keystones.',rev:'Stubbornness has become rigidity, or excessive caution has caused you to miss opportunities that should have been seized. Occasionally allow yourself to take a step even when certainty is insufficient.'},ja:{up:'ゆっくりでも着実に前進——規律ある段階的な方法で長期計画を推進するのに適しています。速さではなく確固たるものを求めています。目立たない日々の一貫性が本物の礎石になって積み重なっています。',rev:'頑固さが硬直に変わっているか、過度な慎重さが掴むべき機会を逃させました。時折、確実性が不十分な状況でも一歩を踏み出すことを自分に許してください。'}},
+  {id:'pq',nameCH:'金幣王后',nameEN:'Queen of Pentacles',nameJA:'コインのクイーン',sym:'🌿',num:'Qn', elem:'土',zh:{up:'豐盛、務實而溫暖的大地之母——你有能力把抽象的想法轉化為實際的成果，同時也照顧好自己與周圍的人的實際需求。實際行動是最好的愛的語言。',rev:'過度的實際讓你忽略了情感或精神層面的需求，或者某種對物質安全感的執著讓你的生活失去了彈性和喜悅。'},en:{up:'Abundant, practical, and warm earth-mother energy — you can transform abstract ideas into tangible results while also caring for the actual needs of yourself and those around you. Practical action is the best language of love.',rev:'Excess practicality has caused you to neglect emotional or spiritual needs, or some attachment to material security has drained your life of flexibility and joy.'},ja:{up:'豊かで実践的で温かい大地の母エネルギー——抽象的なアイデアを具体的な結果に変え、同時に自分と周囲の人々の実際のニーズを大切にする能力があります。実際の行動が愛の最良の言語です。',rev:'過度な実践性が感情的または精神的なニーズを無視させているか、物質的な安全感への執着があなたの生活から柔軟性と喜びを奪っています。'}},
+  {id:'pkg',nameCH:'金幣國王',nameEN:'King of Pentacles',nameJA:'コインのキング', sym:'🌿',num:'Kg', elem:'土',zh:{up:'穩健的物質成就與可靠的領導力——你有能力以成熟、負責的方式處理財務、事業或任何需要長遠眼光的事項。你的穩定感本身就是一種對周圍人的支撐。',rev:'對物質成功的執著超過了其他一切，或者某個表面穩健的局面其實有不安穩的因素被掩蓋著。誠實地評估那個「穩定」是否建立在真實的基礎上。'},en:{up:'Solid material achievement and reliable leadership — you are able to handle finances, career, or anything requiring long-range vision in a mature, responsible way. Your sense of stability itself is a form of support for those around you.',rev:'Attachment to material success has exceeded all else, or some ostensibly solid situation actually has unstable factors being covered up. Honestly assess whether that "stability" is built on genuine foundations.'},ja:{up:'確固たる物質的な成就と信頼できるリーダーシップ——財務、事業、または長期的な視野が必要なあらゆることを成熟した、責任ある方法で処理する能力があります。あなたの安定感自体が周囲の人への一種のサポートです。',rev:'物質的な成功への執着が他のすべてを超えているか、表面上は確固としている状況が実は不安定な要因が隠れています。その「安定」が本当の基盤の上に構築されているか正直に評価して。'}},
+];
+
+/* ═══════════════════════════════
+   HELPERS
+   ═══════════════════════════════ */
+function R(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+
+function cardDisplayName(card){
+  if(lang==='en') return card.nameEN;
+  if(lang==='ja') return card.nameJA;
+  return card.nameCH;
+}
+
+function getPositions(){ return mode==='daily' ? S().posD : S().posW; }
+function S(){ return STRINGS[lang]; }
+
+function getWeekRange(){
+  const now=new Date(), day=now.getDay();
+  const mon=new Date(now); mon.setDate(now.getDate()-(day===0?6:day-1));
+  const sun=new Date(mon); sun.setDate(mon.getDate()+6);
+  return S().weekRange(mon.getMonth()+1,mon.getDate(),sun.getMonth()+1,sun.getDate(),now.getFullYear());
+}
+function getWeekNumber(d){
+  const s=new Date(d.getFullYear(),0,1);
+  return Math.ceil(((d-s)/86400000+s.getDay()+1)/7);
+}
+
+function cardReadingText(card, posIndex, themeCard){
+  const s=S();
+  const pos=getPositions()[posIndex];
+  const dir=card.reversed?'rev':'up';
+  let core='', frame='', elem='';
+
+  // reading text
+  if(lang==='en') core=card.en[dir];
+  else if(lang==='ja') core=card.ja[dir];
+  else core=card.zh[dir];
+
+  // position advice
+  if(pos.adv) frame=R(pos.adv[dir]);
+
+  // element interaction (not for position 0)
+  if(posIndex>0 && themeCard){
+    const k1=(themeCard.elem||'')+(card.elem||'');
+    const k2=(card.elem||'')+(themeCard.elem||'');
+    const interact=s.elemInteract[k1]||s.elemInteract[k2]||'';
+    if(interact) elem=interact;
+  }
+  return [core,frame,elem].filter(Boolean).join(' ');
+}
+
+/* ═══════════════════════════════
+   LANG / MODE
+   ═══════════════════════════════ */
+function setLang(l){
+  lang=l;
+  ['lZH','lEN','lJA'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById(l==='zh'?'lZH':l==='en'?'lEN':'lJA').classList.add('active');
+  applyStrings();
+}
+function setMode(m){
+  if(mode===m) return;
+  mode=m;
+  document.getElementById('btnDaily').classList.toggle('active',m==='daily');
+  document.getElementById('btnWeekly').classList.toggle('active',m==='weekly');
+  applyStrings();
+  resetReading(true);
+}
+
+function applyStrings(){
+  const s=S();
+  document.getElementById('btnDaily').textContent  = s.modeDaily;
+  document.getElementById('btnWeekly').textContent = s.modeWeekly;
+  document.getElementById('headerEyebrow').textContent = mode==='daily'?s.eyebrowDaily:s.eyebrowWeekly;
+  const name=userName&&userName!=='你'&&userName!=='you'&&userName!=='あなた'?userName:'';
+  const prefix=name?`${name} ${lang==='ja'?'の':'的'}`:'';
+  document.getElementById('headerTitle').textContent = prefix+(mode==='daily'?s.titleDaily:s.titleWeekly);
+  // date
+  const now=new Date(),y=now.getFullYear(),m=now.getMonth()+1,d=now.getDate(),w=s.weekdays[now.getDay()];
+  document.getElementById('headerDate').textContent = mode==='daily'?s.dateD(y,m,d,w):s.dateW(getWeekRange(),getWeekNumber(now));
+  document.getElementById('headerSub').textContent = '';
+  document.getElementById('headerHint').innerHTML = s.hintName;
+  document.getElementById('nameLabel').textContent = s.nameLabel;
+  document.getElementById('nameInput').placeholder = s.namePlaceholder;
+  document.getElementById('btnStart').textContent = s.btnStart;
+  if(userName) document.getElementById('nameGreeting').textContent = s.greeting(userName);
+  document.getElementById('btnDraw').textContent = s.btnDraw;
+  document.getElementById('shuffleHint').textContent = mode==='daily'?s.shuffleDaily:s.shuffleWeekly;
+  document.getElementById('readingTitle').textContent = mode==='daily'?s.readingTitleD:s.readingTitleW;
+  document.getElementById('btnReset').textContent = s.btnReset;
+  // if cards shown, re-render reading text
+  if(drawnCards.length===4 && flippedCount===4) showReadings();
+}
+
+/* ═══════════════════════════════
+   GAME LOGIC
+   ═══════════════════════════════ */
+function startWithName(){
+  const input=document.getElementById('nameInput').value.trim();
+  userName = input || (lang==='en'?'you':lang==='ja'?'あなた':'你');
+  document.getElementById('nameSection').style.display='none';
+  document.getElementById('drawSection').style.display='block';
+  applyStrings();
+}
+
+function drawCards(){
+  document.getElementById('drawSection').style.display='none';
+  drawnCards=[]; flippedCount=0;
+  const used=new Set();
+  while(drawnCards.length<4){
+    const c=CARDS[Math.floor(Math.random()*CARDS.length)];
+    if(!used.has(c.id)){used.add(c.id);drawnCards.push({...c,reversed:Math.random()<0.3});}
+  }
+  renderDeck();
+}
+
+function renderDeck(){
+  const area=document.getElementById('deckArea');
+  area.style.display='flex'; area.innerHTML='';
+  document.getElementById('readingResult').classList.remove('show');
+  const positions=getPositions();
+  drawnCards.forEach((card,i)=>{
+    const pos=positions[i];
+    const slot=document.createElement('div');
+    slot.className='card-slot';
+    slot.style.animation=`fadeUp 0.5s ease forwards ${i*0.12+0.05}s`;
+    slot.innerHTML=`
+      <div class="card-label-icon">${pos.icon}</div>
+      <div class="card-label">${pos.label}</div>
+      <div class="tarot-card" id="card-${i}" onclick="flipCard(${i})">
+        <div class="card-back" id="back-${i}">✦</div>
+        <div class="card-face ${card.reversed?'reversed':'upright'}" id="face-${i}">
+          <div class="card-inner">
+            <div class="card-number">${card.num}</div>
+            <div class="card-symbol">${card.sym}</div>
+            <div class="card-name">${cardDisplayName(card)}</div>
+            <div class="card-direction">${card.reversed?S().rev:S().up}</div>
+          </div>
+        </div>
+      </div>`;
+    area.appendChild(slot);
+  });
+}
+
+function flipCard(index){
+  const cardEl=document.getElementById(`card-${index}`);
+  if(cardEl.classList.contains('revealed')) return;
+  cardEl.classList.add('revealed');
+  const backEl=document.getElementById(`back-${index}`);
+  const faceEl=document.getElementById(`face-${index}`);
+  const card=drawnCards[index];
+  cardEl.style.transition='transform 0.15s ease-in';
+  cardEl.style.transform='scaleX(0)';
+  setTimeout(()=>{
+    backEl.style.display='none';
+    faceEl.classList.add('show');
+    cardEl.style.transition='transform 0.2s ease-out,box-shadow 0.3s';
+    cardEl.style.transform='scaleX(1)';
+    cardEl.style.boxShadow=card.reversed?'0 0 28px rgba(208,112,144,0.45)':'0 0 28px rgba(232,201,110,0.32)';
+    flippedCount++;
+    if(flippedCount===4) setTimeout(showReadings,800);
+  },170);
+}
+
+function showReadings(){
+  const s=S();
+  const themeCard=drawnCards[0];
+  const positions=getPositions();
+  const readingsEl=document.getElementById('cardReadings');
+  const summaryEl=document.getElementById('overallSummary');
+  readingsEl.innerHTML='';
+  drawnCards.forEach((card,i)=>{
+    const pos=positions[i];
+    const text=cardReadingText(card,i,themeCard);
+    const div=document.createElement('div');
+    div.className='card-reading';
+    div.innerHTML=`
+      <div class="card-reading-header">
+        <span class="reading-position">${pos.icon} ${pos.label}</span>
+        <span class="reading-card-name">${cardDisplayName(card)}</span>
+        <span class="reading-card-dir">${card.reversed?s.rev:s.up}</span>
+      </div>
+      <div class="reading-text">${text}</div>`;
+    readingsEl.appendChild(div);
+  });
+  const eyebrow=mode==='daily'?s.summaryEyebrowD:s.summaryEyebrowW;
+  const summaries=s.summary(drawnCards,mode,userName);
+  summaryEl.innerHTML=`<div class="summary-eyebrow">${eyebrow}</div><div class="summary-text">${R(summaries)}</div>`;
+  const result=document.getElementById('readingResult');
+  result.classList.add('show');
+  setTimeout(()=>result.scrollIntoView({behavior:'smooth',block:'start'}),100);
+}
+
+function resetReading(silent=false){
+  drawnCards=[]; flippedCount=0;
+  const area=document.getElementById('deckArea');
+  area.style.display='none'; area.innerHTML='';
+  document.getElementById('readingResult').classList.remove('show');
+  document.getElementById('cardReadings').innerHTML='';
+  document.getElementById('overallSummary').innerHTML='';
+  if(silent){
+    if(userName) document.getElementById('drawSection').style.display='block';
+  } else {
+    userName='';
+    document.getElementById('nameInput').value='';
+    document.getElementById('nameSection').style.display='block';
+    document.getElementById('drawSection').style.display='none';
+    applyStrings();
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+}
+
+/* ── Init ── */
+applyStrings();
+document.getElementById('nameSection').style.display='block';
+document.getElementById('drawSection').style.display='none';
+document.getElementById('nameInput').addEventListener('keydown',e=>{if(e.key==='Enter')startWithName();});
+</script>
+</body>
+</html>
